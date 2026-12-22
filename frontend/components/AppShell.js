@@ -15,6 +15,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 import { useAuth } from '@/hooks/useAuth';
 import { useOverlayBehavior } from '@/lib/overlayHelpers';
 import { logoutAdmin } from '@/services/authService';
@@ -29,18 +30,6 @@ const PRIMARY_NAV = [
 const ACCOUNT_NAV = [
   { href: '/profile', label: 'Profile', icon: UserCog },
 ];
-
-function BrandMark() {
-  return (
-    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-[#0d5248] text-white shadow-[0_2px_6px_rgba(13,82,72,0.22)]">
-      <svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" aria-hidden="true">
-        <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8" fill="currentColor" />
-        <rect x="3.5" y="10.2" width="17" height="3.6" rx="1.8" fill="currentColor" />
-        <circle cx="12" cy="12" r="2.2" fill="#dcf67e" />
-      </svg>
-    </div>
-  );
-}
 
 export default function AppShell({
   title,
@@ -185,7 +174,7 @@ export default function AppShell({
       <div className="flex min-h-screen items-center justify-center bg-[#f4f5f1]">
         <div className="medicore-card flex items-center gap-3 rounded-2xl px-5 py-3.5">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0d5248] border-t-transparent" />
-          <span className="text-sm font-medium text-[#596661]">
+          <span className="text-sm font-medium text-[#33443e]">
             Loading workspace...
           </span>
         </div>
@@ -217,12 +206,12 @@ export default function AppShell({
         className={`flex items-center gap-2.5 rounded-[11px] px-3 py-2 text-[13.5px] transition ${
           active
             ? 'medicore-nav-active font-semibold text-[#141c19]'
-            : 'font-medium text-[#596661] hover:bg-white/60 hover:text-[#141c19]'
+            : 'font-medium text-[#33443e] hover:bg-white/60 hover:text-[#141c19]'
         }`}
       >
         <Icon
           className={`h-[16px] w-[16px] shrink-0 ${
-            active ? 'text-[#0d5248]' : 'text-[#86938e]'
+            active ? 'text-[#0d5248]' : 'text-[#4b5c55]'
           }`}
           strokeWidth={active ? 2.1 : 1.75}
         />
@@ -248,7 +237,7 @@ export default function AppShell({
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#596661] transition hover:bg-white hover:text-[#141c19] lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#33443e] transition hover:bg-white hover:text-[#141c19] lg:hidden"
             aria-label="Close navigation"
           >
             <X className="h-5 w-5" />
@@ -264,7 +253,7 @@ export default function AppShell({
             <p className="truncate text-[12.5px] font-semibold leading-tight text-[#141c19]">
               Medical Center
             </p>
-            <p className="truncate text-[11px] text-[#86938e]">
+            <p className="truncate text-[11px] text-[#4b5c55]">
               Admin registry
             </p>
           </div>
@@ -272,14 +261,14 @@ export default function AppShell({
 
         <nav className="space-y-4" aria-label="Primary navigation">
           <div className="space-y-0.5">
-            <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#86938e] uppercase">
+            <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#4b5c55] uppercase">
               Patient care
             </p>
             {PRIMARY_NAV.map(renderNavLink)}
           </div>
 
           <div className="space-y-0.5">
-            <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#86938e] uppercase">
+            <p className="px-3 pb-1 text-[10.5px] font-semibold tracking-[0.06em] text-[#4b5c55] uppercase">
               Account
             </p>
             {ACCOUNT_NAV.map(renderNavLink)}
@@ -287,44 +276,53 @@ export default function AppShell({
         </nav>
       </div>
 
-      {/* Bottom admin profile card + sign out */}
-      <div className="space-y-2 pt-3">
-        <Link
-          href="/profile"
-          onClick={() => setMobileNavOpen(false)}
-          className="medicore-card flex items-center gap-2.5 rounded-[14px] p-2.5 transition hover:border-[#cfd6cf]"
-        >
-          {admin.profilePhoto ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={admin.profilePhoto}
-              alt={admin.name}
-              className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
-            />
-          ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0d5248] text-xs font-semibold text-white">
-              {initials}
+      {/* Bottom unified admin profile card + icon-only logout */}
+      <div className="pt-3">
+        <div className="medicore-card flex items-center gap-1.5 rounded-[14px] p-2 transition hover:border-[#b7c4bc] motion-reduce:transition-none">
+          <Link
+            href="/profile"
+            onClick={() => setMobileNavOpen(false)}
+            className="flex min-w-0 flex-1 items-center gap-2.5 rounded-[10px] p-1 transition hover:bg-[#f3f6f4] motion-reduce:transition-none"
+          >
+            {admin.profilePhoto ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={admin.profilePhoto}
+                alt={admin.name}
+                className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
+              />
+            ) : (
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#09473e] text-xs font-semibold text-white">
+                {initials}
+              </div>
+            )}
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[13px] font-semibold leading-tight text-[#141c19]">
+                {admin.name}
+              </p>
+              <p className="truncate text-[11px] text-[#4b5c55]">
+                Administrator
+              </p>
             </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[13px] font-semibold leading-tight text-[#141c19]">
-              {admin.name}
-            </p>
-            <p className="truncate text-[11px] text-[#86938e]">
-              Administrator
-            </p>
-          </div>
-        </Link>
+          </Link>
 
-        <button
-          type="button"
-          onClick={handleLogout}
-          disabled={loggingOut}
-          className="flex w-full items-center justify-center gap-2 rounded-[11px] px-3 py-2 text-[12.5px] font-medium text-[#596661] transition hover:bg-red-50 hover:text-red-700 disabled:opacity-60"
-        >
-          <LogOut className="h-3.5 w-3.5" />
-          {loggingOut ? 'Signing out...' : 'Logout'}
-        </button>
+          <div className="h-7 w-px shrink-0 bg-[#dde3df]" aria-hidden="true" />
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            disabled={loggingOut}
+            title="Logout"
+            aria-label="Logout"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px] text-[#33443e] transition hover:bg-red-50 hover:text-red-600 disabled:opacity-60 motion-reduce:transition-none lg:h-9 lg:w-9"
+          >
+            {loggingOut ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#33443e] border-t-transparent" />
+            ) : (
+              <LogOut className="h-4 w-4" />
+            )}
+          </button>
+        </div>
       </div>
     </div>
   );
@@ -390,14 +388,14 @@ export default function AppShell({
                 <Menu className="h-[18px] w-[18px]" />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-[10.5px] font-medium leading-tight text-[#86938e] sm:text-[11px]">
+                <p className="truncate text-[10.5px] font-medium leading-tight text-[#4b5c55] sm:text-[11px]">
                   {sectionLabel}
                 </p>
                 <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-tight text-[#141c19] sm:text-[17px]">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="truncate text-[11px] leading-tight text-[#5c6b65] sm:text-[12px]">
+                  <p className="truncate text-[11px] leading-tight text-[#33443e] sm:text-[12px]">
                     {subtitle}
                   </p>
                 )}
@@ -432,7 +430,7 @@ export default function AppShell({
                   aria-label="Global search"
                   className="relative"
                 >
-                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                   <input
                     type="text"
                     value={quickQuery}
@@ -453,7 +451,7 @@ export default function AppShell({
                     aria-expanded={searchOpen && Boolean(quickQuery.trim())}
                     aria-controls="desktop-search-results"
                     placeholder="Search doctors, patients, phone, hospital..."
-                    className="h-9 w-64 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-8 text-[13px] text-[#141c19] placeholder:text-[#98a39f] outline-none transition focus:w-80 focus:border-[#0d5248] motion-reduce:transition-none"
+                    className="h-9 w-64 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-8 text-[13px] text-[#141c19] placeholder:text-[#4b5c55] outline-none transition focus:w-80 focus:border-[#0d5248] motion-reduce:transition-none"
                   />
                   {quickQuery && (
                     <button
@@ -464,7 +462,7 @@ export default function AppShell({
                         setSearchResults({ doctors: [], patients: [] });
                       }}
                       aria-label="Clear search"
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#86938e] hover:bg-[#ecefe9] hover:text-[#141c19]"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#4b5c55] hover:bg-[#ecefe9] hover:text-[#141c19]"
                     >
                       <X className="h-3.5 w-3.5" />
                     </button>
@@ -479,19 +477,19 @@ export default function AppShell({
                     className="absolute right-0 top-11 z-50 max-h-[70vh] w-[390px] overflow-y-auto rounded-2xl border border-[#e5e8e2] bg-white p-2 shadow-[0_14px_36px_-12px_rgba(20,28,25,0.2)]"
                   >
                     {searchLoading ? (
-                      <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                      <div className="px-3 py-4 text-center text-xs text-[#4b5c55]">
                         Searching...
                       </div>
                     ) : searchResults.doctors.length === 0 &&
                       searchResults.patients.length === 0 ? (
-                      <div className="px-3 py-5 text-center text-xs text-[#86938e]">
+                      <div className="px-3 py-5 text-center text-xs text-[#4b5c55]">
                         No matching doctors or patients found.
                       </div>
                     ) : (
                       <div className="space-y-2">
                         {searchResults.doctors.length > 0 && (
                           <div>
-                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#4b5c55] uppercase">
                               Doctors ({searchResults.doctors.length})
                             </p>
                             <div className="space-y-0.5">
@@ -518,7 +516,7 @@ export default function AppShell({
                                     <p className="truncate text-[13px] font-medium text-[#141c19]">
                                       {doc.name}
                                     </p>
-                                    <p className="truncate text-[11px] text-[#596661]">
+                                    <p className="truncate text-[11px] text-[#33443e]">
                                       {doc.specialization} · {doc.hospital}
                                     </p>
                                   </div>
@@ -536,7 +534,7 @@ export default function AppShell({
                                 : ''
                             }
                           >
-                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#4b5c55] uppercase">
                               Patients ({searchResults.patients.length})
                             </p>
                             <div className="space-y-0.5">
@@ -562,11 +560,11 @@ export default function AppShell({
                                   <div className="min-w-0 flex-1">
                                     <p className="truncate text-[13px] font-medium text-[#141c19]">
                                       {pat.name}
-                                      <span className="ml-1.5 text-[11px] font-normal text-[#86938e] tabular-nums">
+                                      <span className="ml-1.5 text-[11px] font-normal text-[#4b5c55] tabular-nums">
                                         {pat.phone}
                                       </span>
                                     </p>
-                                    <p className="truncate text-[11px] text-[#596661]">
+                                    <p className="truncate text-[11px] text-[#33443e]">
                                       {pat.condition}
                                       {pat.doctorId?.name
                                         ? ` · ${pat.doctorId.name}`
@@ -609,7 +607,7 @@ export default function AppShell({
                 aria-label="Mobile quick search"
                 className="relative"
               >
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   autoFocus
@@ -631,7 +629,7 @@ export default function AppShell({
                   aria-expanded={searchOpen && Boolean(quickQuery.trim())}
                   aria-controls="mobile-search-results"
                   placeholder="Search doctors, patients, phone..."
-                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-9 text-[13.5px] text-[#141c19] placeholder:text-[#86938e] outline-none focus:border-[#09473e] focus:bg-white"
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-9 text-[13.5px] text-[#141c19] placeholder:text-[#4b5c55] outline-none focus:border-[#09473e] focus:bg-white"
                 />
                 {quickQuery && (
                   <button
@@ -642,7 +640,7 @@ export default function AppShell({
                       setSearchResults({ doctors: [], patients: [] });
                     }}
                     aria-label="Clear search"
-                    className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#86938e] hover:bg-[#ecefe9]"
+                    className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#4b5c55] hover:bg-[#ecefe9]"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -657,19 +655,19 @@ export default function AppShell({
                   className="mt-2 max-h-[55vh] overflow-y-auto rounded-xl border border-[#e5e8e2] bg-white p-1.5 shadow-lg"
                 >
                   {searchLoading ? (
-                    <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                    <div className="px-3 py-4 text-center text-xs text-[#4b5c55]">
                       Searching...
                     </div>
                   ) : searchResults.doctors.length === 0 &&
                     searchResults.patients.length === 0 ? (
-                    <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                    <div className="px-3 py-4 text-center text-xs text-[#4b5c55]">
                       No matching doctors or patients found.
                     </div>
                   ) : (
                     <div className="space-y-2">
                       {searchResults.doctors.length > 0 && (
                         <div>
-                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#4b5c55] uppercase">
                             Doctors ({searchResults.doctors.length})
                           </p>
                           <div className="space-y-0.5">
@@ -699,7 +697,7 @@ export default function AppShell({
                                   <p className="truncate text-[13px] font-medium text-[#141c19]">
                                     {doc.name}
                                   </p>
-                                  <p className="truncate text-[11px] text-[#596661]">
+                                  <p className="truncate text-[11px] text-[#33443e]">
                                     {doc.specialization} · {doc.hospital}
                                   </p>
                                 </div>
@@ -717,7 +715,7 @@ export default function AppShell({
                               : ''
                           }
                         >
-                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#4b5c55] uppercase">
                             Patients ({searchResults.patients.length})
                           </p>
                           <div className="space-y-0.5">
@@ -747,7 +745,7 @@ export default function AppShell({
                                   <p className="truncate text-[13px] font-medium text-[#141c19]">
                                     {pat.name}
                                   </p>
-                                  <p className="truncate text-[11px] text-[#596661]">
+                                  <p className="truncate text-[11px] text-[#33443e]">
                                     {pat.phone} · {pat.condition}
                                   </p>
                                 </div>

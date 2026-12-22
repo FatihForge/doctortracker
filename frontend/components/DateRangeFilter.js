@@ -153,7 +153,7 @@ export default function DateRangeFilter({
               type="button"
               onClick={() => setCustomOpen(false)}
               aria-label="Close custom date range"
-              className="rounded-lg p-1 text-[#5c6b65] transition hover:bg-[#ebf0ec] hover:text-[#0f1715]"
+              className="rounded-lg p-1 text-[#33443e] transition hover:bg-[#ebf0ec] hover:text-[#0f1715]"
             >
               <X className="h-3.5 w-3.5" />
             </button>
@@ -161,7 +161,7 @@ export default function DateRangeFilter({
 
           <div className="flex flex-col gap-2.5 sm:flex-row sm:items-end">
             <div className="min-w-0 flex-1">
-              <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+              <label className="mb-1 block text-[11.5px] font-medium text-[#33443e]">
                 From date
               </label>
               <input
@@ -175,7 +175,7 @@ export default function DateRangeFilter({
             </div>
 
             <div className="min-w-0 flex-1">
-              <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+              <label className="mb-1 block text-[11.5px] font-medium text-[#33443e]">
                 To date
               </label>
               <input

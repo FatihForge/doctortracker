@@ -24,6 +24,7 @@ import MobileFilterSheet, {
 import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
+import { getConditionStyle } from '@/lib/conditionStyles';
 import {
   getDateBounds,
   PHONE_PATTERN,
@@ -342,9 +343,9 @@ export default function PatientsPage() {
               <span className="font-bold tabular-nums">
                 {pagination?.total ?? patients.length}
               </span>{' '}
-              <span className="font-normal text-[#5c6b65]">patients</span>
+              <span className="font-normal text-[#33443e]">patients</span>
             </h2>
-            <p className="hidden text-[12.5px] text-[#5c6b65] sm:block">
+            <p className="hidden text-[12.5px] text-[#33443e] sm:block">
               One record per person across every doctor and condition.
             </p>
           </div>
@@ -368,7 +369,7 @@ export default function PatientsPage() {
           </div>
         </div>
 
-        <p className="text-[12px] text-[#5c6b65] sm:hidden">
+        <p className="text-[12px] text-[#33443e] sm:hidden">
           One record per person across every doctor and condition.
         </p>
 
@@ -407,29 +408,29 @@ export default function PatientsPage() {
 
             <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0 xl:flex-nowrap">
               <div className="relative min-w-0 sm:w-[155px] xl:w-[150px] 2xl:w-[180px]">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search patient..."
-                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#4b5c55] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
                 />
               </div>
 
               <div className="relative min-w-0 sm:w-[125px] xl:w-[118px] 2xl:w-[140px]">
-                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={condition}
                   onChange={(e) => setCondition(e.target.value)}
                   placeholder="Condition"
-                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#4b5c55] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
                 />
               </div>
 
               <div className="relative min-w-0 sm:w-[155px] xl:w-[155px] 2xl:w-[185px]">
-                <Stethoscope className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <Stethoscope className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <select
                   value={doctorIdFilter}
                   title={
@@ -457,7 +458,7 @@ export default function PatientsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -477,7 +478,7 @@ export default function PatientsPage() {
                   className={`inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-[10px] border transition ${
                     hasActiveFilters
                       ? 'border-[#cfd7d1] bg-white text-[#3f4d47] hover:bg-[#dfe6e1] hover:text-[#0f1715]'
-                      : 'cursor-not-allowed border-transparent bg-transparent text-[#86938e]/50'
+                      : 'cursor-not-allowed border-transparent bg-transparent text-[#4b5c55]/50'
                   }`}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -496,16 +497,16 @@ export default function PatientsPage() {
         {/* Patients List */}
         <div className="medicore-card overflow-hidden rounded-[18px]">
           {loading ? (
-            <div className="p-10 text-center text-sm text-[#596661]">
+            <div className="p-10 text-center text-sm text-[#33443e]">
               Loading patients...
             </div>
           ) : patients.length === 0 ? (
             <div className="p-10 text-center">
-              <Users className="mx-auto h-8 w-8 text-[#86938e]" />
+              <Users className="mx-auto h-8 w-8 text-[#4b5c55]" />
               <p className="mt-2 text-sm font-medium text-[#141c19]">
                 No patients found
               </p>
-              <p className="mt-1 text-xs text-[#86938e]">
+              <p className="mt-1 text-xs text-[#4b5c55]">
                 Try adjusting your search or add patients under a doctor on the
                 Doctors page.
               </p>
@@ -515,7 +516,7 @@ export default function PatientsPage() {
               {/* Balanced Desktop Table with Inline Expandable Edit Row */}
               <div className="hidden overflow-x-auto md:block">
                 <table className="w-full table-fixed text-left text-[13px]">
-                  <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#86938e]">
+                  <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#4b5c55]">
                     <tr>
                       <th className="w-[22%] px-4 py-3">Patient</th>
                       <th className="w-[12%] px-4 py-3">Age / Blood</th>
@@ -558,31 +559,31 @@ export default function PatientsPage() {
                                   <div className="truncate font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
                                     {pat.name}
                                   </div>
-                                  <div className="truncate text-[11px] text-[#86938e]">
+                                  <div className="truncate text-[11px] text-[#4b5c55]">
                                     {new Date(pat.createdAt).toLocaleDateString()}
                                   </div>
                                 </div>
                               </Link>
                             </td>
 
-                            <td className="px-4 py-3 text-[12px] text-[#596661]">
+                            <td className="px-4 py-3 text-[12px] text-[#33443e]">
                               <div className="truncate tabular-nums">
                                 {pat.age !== undefined ? `${pat.age}y` : '—'}
                                 {pat.gender ? ` · ${pat.gender}` : ''}
                               </div>
                               {pat.bloodGroup && (
-                                <span className="mt-0.5 inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[10.5px] font-semibold text-[#b42318]">
+                                <span className="mt-0.5 inline-flex rounded-full bg-[#e5f5ec] px-2 py-0.5 text-[10.5px] font-semibold text-[#13603a]">
                                   {pat.bloodGroup}
                                 </span>
                               )}
                             </td>
 
-                            <td className="px-4 py-3 text-[12px] text-[#596661]">
+                            <td className="px-4 py-3 text-[12px] text-[#33443e]">
                               <div className="truncate tabular-nums">
                                 {pat.phone || '—'}
                               </div>
                               <div
-                                className="truncate text-[11px] text-[#86938e]"
+                                className="truncate text-[11px] text-[#4b5c55]"
                                 title={pat.address}
                               >
                                 {pat.address || '—'}
@@ -590,13 +591,20 @@ export default function PatientsPage() {
                             </td>
 
                             <td className="px-4 py-3">
-                              <span
-                                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#fef4e0] px-2.5 py-0.5 text-[11.5px] font-medium text-[#a16207]"
-                                title={pat.condition}
-                              >
-                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" />
-                                <span className="truncate">{pat.condition}</span>
-                              </span>
+                              {(() => {
+                                const condStyle = getConditionStyle(pat.condition);
+                                return (
+                                  <span
+                                    className={`inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11.5px] font-medium ${condStyle.bg} ${condStyle.text}`}
+                                    title={pat.condition}
+                                  >
+                                    <span
+                                      className={`h-1.5 w-1.5 shrink-0 rounded-full ${condStyle.dot}`}
+                                    />
+                                    <span className="truncate">{pat.condition}</span>
+                                  </span>
+                                );
+                              })()}
                             </td>
 
                             <td className="px-4 py-3">
@@ -616,13 +624,13 @@ export default function PatientsPage() {
                                     <div className="truncate text-[12.5px] font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
                                       {pat.doctorId.name}
                                     </div>
-                                    <div className="truncate text-[10.5px] text-[#86938e]">
+                                    <div className="truncate text-[10.5px] text-[#4b5c55]">
                                       {pat.doctorId.specialization}
                                     </div>
                                   </div>
                                 </Link>
                               ) : (
-                                <span className="text-xs text-[#86938e]">
+                                <span className="text-xs text-[#4b5c55]">
                                   Unassigned
                                 </span>
                               )}
@@ -634,7 +642,7 @@ export default function PatientsPage() {
                                   href={`/patients/${pat._id}`}
                                   title="View profile"
                                   aria-label={`View ${pat.name}`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#596661] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#33443e] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
                                 >
                                   <Eye className="h-3.5 w-3.5" />
                                 </Link>
@@ -646,7 +654,7 @@ export default function PatientsPage() {
                                   className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
                                     isExpanded
                                       ? 'border-[#0d5248] bg-[#0d5248] text-white'
-                                      : 'border-[#e5e8e2] bg-white text-[#596661] hover:border-[#0d5248]/40 hover:text-[#0d5248]'
+                                      : 'border-[#e5e8e2] bg-white text-[#33443e] hover:border-[#0d5248]/40 hover:text-[#0d5248]'
                                   }`}
                                 >
                                   <Pencil className="h-3.5 w-3.5" />
@@ -656,7 +664,7 @@ export default function PatientsPage() {
                                   onClick={() => openReassignModal(pat)}
                                   title="Reassign doctor"
                                   aria-label={`Reassign ${pat.name}`}
-                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#596661] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#33443e] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
                                 >
                                   <ArrowRightLeft className="h-3.5 w-3.5" />
                                 </button>
@@ -688,7 +696,7 @@ export default function PatientsPage() {
                                       <h3 className="text-[14px] font-semibold text-[#141c19]">
                                         Edit {pat.name}
                                       </h3>
-                                      <p className="text-[11.5px] text-[#86938e]">
+                                      <p className="text-[11.5px] text-[#4b5c55]">
                                         Update details below and save to collapse
                                       </p>
                                     </div>
@@ -731,7 +739,7 @@ export default function PatientsPage() {
 
                                   <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Name <span className="text-red-500">*</span>
                                       </label>
                                       <input
@@ -749,7 +757,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Condition{' '}
                                         <span className="text-red-500">*</span>
                                       </label>
@@ -768,7 +776,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Mobile{' '}
                                         <span className="text-red-500">*</span>
                                       </label>
@@ -792,7 +800,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Age <span className="text-red-500">*</span>
                                       </label>
                                       <input
@@ -812,7 +820,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Gender
                                       </label>
                                       <select
@@ -835,7 +843,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Blood group
                                       </label>
                                       <select
@@ -858,7 +866,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Email
                                       </label>
                                       <input
@@ -875,7 +883,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div>
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Assigned doctor
                                       </label>
                                       <select
@@ -897,7 +905,7 @@ export default function PatientsPage() {
                                     </div>
 
                                     <div className="sm:col-span-2 lg:col-span-4">
-                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                                         Address{' '}
                                         <span className="text-red-500">*</span>
                                       </label>
@@ -952,26 +960,35 @@ export default function PatientsPage() {
                             {pat.name}
                           </p>
                           <div className="mt-1 flex flex-wrap items-center gap-1.5">
-                            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[#fef4e0] px-2 py-0.5 text-[11px] font-medium text-[#a16207]">
-                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" />
-                              <span className="break-words">{pat.condition}</span>
-                            </span>
+                            {(() => {
+                              const condStyle = getConditionStyle(pat.condition);
+                              return (
+                                <span
+                                  className={`inline-flex max-w-full items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${condStyle.bg} ${condStyle.text}`}
+                                >
+                                  <span
+                                    className={`h-1.5 w-1.5 shrink-0 rounded-full ${condStyle.dot}`}
+                                  />
+                                  <span className="break-words">{pat.condition}</span>
+                                </span>
+                              );
+                            })()}
                             {pat.bloodGroup && (
-                              <span className="inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[10.5px] font-semibold text-[#b42318]">
+                              <span className="inline-flex rounded-full bg-[#e5f5ec] px-2 py-0.5 text-[10.5px] font-semibold text-[#13603a]">
                                 {pat.bloodGroup}
                               </span>
                             )}
                           </div>
                         </div>
                       </Link>
-                      <span className="shrink-0 text-[11px] text-[#87928e] tabular-nums">
+                      <span className="shrink-0 text-[11px] text-[#4b5c55] tabular-nums">
                         {new Date(pat.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 gap-1 rounded-xl bg-[#f7faf8] px-3 py-2 text-[12px] text-[#4b5a54]">
                       <p className="break-words tabular-nums">
-                        <span className="font-medium text-[#7c8a85]">Age: </span>
+                        <span className="font-medium text-[#4b5c55]">Age: </span>
                         {pat.age !== undefined ? `${pat.age}y` : '—'}
                         {pat.gender ? ` · ${pat.gender}` : ''}
                         {pat.visitDate
@@ -979,16 +996,16 @@ export default function PatientsPage() {
                           : ''}
                       </p>
                       <p className="break-all tabular-nums">
-                        <span className="font-medium text-[#7c8a85]">Mobile: </span>
+                        <span className="font-medium text-[#4b5c55]">Mobile: </span>
                         {pat.phone || '—'}
                       </p>
                       <p className="break-words">
-                        <span className="font-medium text-[#7c8a85]">Address: </span>
+                        <span className="font-medium text-[#4b5c55]">Address: </span>
                         {pat.address || '—'}
                       </p>
                       {pat.email && (
                         <p className="break-all">
-                          <span className="font-medium text-[#7c8a85]">Email: </span>
+                          <span className="font-medium text-[#4b5c55]">Email: </span>
                           {pat.email}
                         </p>
                       )}
@@ -1256,7 +1273,7 @@ export default function PatientsPage() {
                 Search patient
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={mobileSearch}
@@ -1272,7 +1289,7 @@ export default function PatientsPage() {
                 Condition
               </label>
               <div className="relative">
-                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={mobileCondition}
@@ -1288,7 +1305,7 @@ export default function PatientsPage() {
                 Assigned doctor
               </label>
               <div className="relative">
-                <Stethoscope className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Stethoscope className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <select
                   value={mobileDoctorId}
                   onChange={(e) => setMobileDoctorId(e.target.value)}
@@ -1301,7 +1318,7 @@ export default function PatientsPage() {
                     </option>
                   ))}
                 </select>
-                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
               </div>
             </div>
           </div>

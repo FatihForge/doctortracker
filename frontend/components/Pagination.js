@@ -22,7 +22,7 @@ export default function Pagination({ pagination, onPageChange }) {
 
   return (
     <div className="flex flex-col items-center justify-between gap-2.5 border-t border-[#ecefe9] px-3 py-3 sm:flex-row sm:gap-3 sm:px-5 sm:py-3.5">
-      <p className="text-[12px] text-[#86938e] sm:text-[12.5px]">
+      <p className="text-[12px] text-[#4b5c55] sm:text-[12.5px]">
         Showing{' '}
         <span className="font-medium text-[#141c19]">
           {start}–{end}
@@ -36,7 +36,7 @@ export default function Pagination({ pagination, onPageChange }) {
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
           aria-label="Previous page"
-          className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[12.5px] font-medium text-[#596661] transition hover:bg-[#f4f5f1] hover:text-[#141c19] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 sm:rounded-lg sm:px-0"
+          className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[12.5px] font-medium text-[#33443e] transition hover:bg-[#f4f5f1] hover:text-[#141c19] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 sm:rounded-lg sm:px-0"
         >
           <ChevronLeft className="h-4 w-4" />
           <span className="sm:hidden">Prev</span>
@@ -54,7 +54,7 @@ export default function Pagination({ pagination, onPageChange }) {
             return (
               <span key={p} className="inline-flex items-center gap-1">
                 {showDots && (
-                  <span className="px-1 text-xs text-[#86938e]">…</span>
+                  <span className="px-1 text-xs text-[#4b5c55]">…</span>
                 )}
                 <button
                   type="button"
@@ -62,7 +62,7 @@ export default function Pagination({ pagination, onPageChange }) {
                   className={`inline-flex h-8 min-w-8 items-center justify-center rounded-lg px-2 text-[12.5px] font-medium transition ${
                     active
                       ? 'bg-[#151b18] text-white'
-                      : 'text-[#596661] hover:bg-[#ecefe9] hover:text-[#141c19]'
+                      : 'text-[#33443e] hover:bg-[#ecefe9] hover:text-[#141c19]'
                   }`}
                 >
                   {p}
@@ -77,7 +77,7 @@ export default function Pagination({ pagination, onPageChange }) {
           onClick={() => onPageChange(page + 1)}
           disabled={page >= totalPages}
           aria-label="Next page"
-          className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[12.5px] font-medium text-[#596661] transition hover:bg-[#f4f5f1] hover:text-[#141c19] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 sm:rounded-lg sm:px-0"
+          className="inline-flex h-10 items-center justify-center gap-1 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[12.5px] font-medium text-[#33443e] transition hover:bg-[#f4f5f1] hover:text-[#141c19] disabled:cursor-not-allowed disabled:opacity-40 sm:h-8 sm:w-8 sm:rounded-lg sm:px-0"
         >
           <span className="sm:hidden">Next</span>
           <ChevronRight className="h-4 w-4" />

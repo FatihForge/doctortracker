@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import BrandMark from '@/components/BrandMark';
 import { getErrorMessage } from '@/lib/api';
 import { getCurrentAdmin, loginAdmin } from '@/services/authService';
 
@@ -57,7 +58,7 @@ export default function LoginPage() {
       <div className="flex min-h-screen items-center justify-center bg-[#f4f5f1]">
         <div className="medicore-card flex items-center gap-3 rounded-2xl px-5 py-3.5">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0d5248] border-t-transparent" />
-          <span className="text-sm font-medium text-[#596661]">
+          <span className="text-sm font-medium text-[#33443e]">
             Checking session...
           </span>
         </div>
@@ -71,13 +72,7 @@ export default function LoginPage() {
         {/* Left brand panel matching MediCore lime-mint aesthetic */}
         <section className="medicore-insight hidden flex-col justify-between p-9 lg:col-span-5 lg:flex">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0d5248] text-white">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-                <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8" fill="currentColor" />
-                <rect x="3.5" y="10.2" width="17" height="3.6" rx="1.8" fill="currentColor" />
-                <circle cx="12" cy="12" r="2.2" fill="#dcf67e" />
-              </svg>
-            </div>
+            <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
             <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
               Doctor Tracker
             </span>
@@ -104,13 +99,7 @@ export default function LoginPage() {
         {/* Right sign-in form */}
         <section className="flex flex-col justify-center p-5 sm:p-10 lg:col-span-7">
           <div className="mb-7 flex items-center gap-2.5 lg:hidden">
-            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0d5248] text-white">
-              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
-                <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8" fill="currentColor" />
-                <rect x="3.5" y="10.2" width="17" height="3.6" rx="1.8" fill="currentColor" />
-                <circle cx="12" cy="12" r="2.2" fill="#dcf67e" />
-              </svg>
-            </div>
+            <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
             <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
               Doctor Tracker
             </span>
@@ -119,7 +108,7 @@ export default function LoginPage() {
           <h1 className="text-[24px] font-semibold tracking-tight text-[#141c19]">
             Sign in
           </h1>
-          <p className="mt-1 text-[13.5px] text-[#86938e]">
+          <p className="mt-1 text-[13.5px] text-[#4b5c55]">
             Enter your administrator credentials to continue.
           </p>
 
@@ -141,7 +130,7 @@ export default function LoginPage() {
                 Email
               </label>
               <div className="relative">
-                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   id="email"
                   type="email"
@@ -163,7 +152,7 @@ export default function LoginPage() {
                 Password
               </label>
               <div className="relative">
-                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
@@ -177,7 +166,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#596661] hover:bg-[#ecefe9] hover:text-[#141c19]"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#33443e] hover:bg-[#ecefe9] hover:text-[#141c19]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? (

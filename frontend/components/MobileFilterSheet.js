@@ -152,7 +152,7 @@ export default function MobileFilterSheet({
             type="button"
             onClick={onClose}
             aria-label="Close filters"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#5c6b65] transition hover:bg-[#ebf0ec] hover:text-[#0f1715]"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#33443e] transition hover:bg-[#ebf0ec] hover:text-[#0f1715]"
           >
             <X className="h-5 w-5" />
           </button>
@@ -191,7 +191,7 @@ export default function MobileFilterSheet({
             {preset === 'custom' && (
               <div className="grid grid-cols-1 gap-2.5 rounded-xl border border-[#e5e8e2] bg-[#f7faf8] p-3">
                 <div>
-                  <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+                  <label className="mb-1 block text-[11.5px] font-medium text-[#33443e]">
                     From date
                   </label>
                   <input
@@ -204,7 +204,7 @@ export default function MobileFilterSheet({
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+                  <label className="mb-1 block text-[11.5px] font-medium text-[#33443e]">
                     To date
                   </label>
                   <input

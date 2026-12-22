@@ -145,7 +145,7 @@ export default function DashboardPage() {
                 {admin?.name?.split(' ')[0] || 'Admin'}
               </span>
             </h2>
-            <p className="mt-0.5 text-[12px] text-[#5c6b65] sm:text-[13px]">
+            <p className="mt-0.5 text-[12px] text-[#33443e] sm:text-[13px]">
               {todayLabel ? `${todayLabel} · ` : ''}
               {totalDoctors} doctors registered · {totalPatients} patients tracked
             </p>
@@ -236,19 +236,19 @@ export default function DashboardPage() {
             className="medicore-card group min-w-0 rounded-[16px] p-3.5 transition hover:border-[#cfd7d0] sm:rounded-[18px] sm:p-5"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#33443e] sm:gap-2 sm:text-[13px]">
                 <Stethoscope className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
                 <span className="truncate">Total doctors</span>
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#98a39f] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#4b5c55] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
             </div>
             <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
               <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? '—' : <CountUp to={totalDoctors} duration={0.75} trigger="load" />}
               </span>
-              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">registered</span>
+              <span className="text-[11.5px] text-[#4b5c55] sm:text-[13px]">registered</span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#4b5c55] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2 py-0.5 font-medium text-[#176e44]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
                 {activeDoctorsCount} active
@@ -262,19 +262,19 @@ export default function DashboardPage() {
             className="medicore-card group min-w-0 rounded-[16px] p-3.5 transition hover:border-[#cfd7d0] sm:rounded-[18px] sm:p-5"
           >
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#33443e] sm:gap-2 sm:text-[13px]">
                 <Users className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
                 <span className="truncate">Total patients</span>
               </span>
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#98a39f] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#4b5c55] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
             </div>
             <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
               <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? '—' : <CountUp to={totalPatients} duration={0.75} trigger="load" />}
               </span>
-              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">records</span>
+              <span className="text-[11.5px] text-[#4b5c55] sm:text-[13px]">records</span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#4b5c55] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2 py-0.5 font-medium text-[#176e44]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
                 Live
@@ -285,7 +285,7 @@ export default function DashboardPage() {
 
           <div className="medicore-card min-w-0 rounded-[16px] p-3.5 sm:rounded-[18px] sm:p-5">
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#33443e] sm:gap-2 sm:text-[13px]">
                 <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
                 <span className="truncate">Avg load</span>
               </span>
@@ -303,9 +303,9 @@ export default function DashboardPage() {
                   />
                 )}
               </span>
-              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">per doctor</span>
+              <span className="text-[11.5px] text-[#4b5c55] sm:text-[13px]">per doctor</span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#4b5c55] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#fef4e0] px-2 py-0.5 font-medium text-[#a16207]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
                 Balance
@@ -316,7 +316,7 @@ export default function DashboardPage() {
 
           <div className="medicore-card min-w-0 rounded-[16px] p-3.5 sm:rounded-[18px] sm:p-5">
             <div className="flex items-center justify-between gap-1">
-              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#33443e] sm:gap-2 sm:text-[13px]">
                 <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
                 <span className="truncate">Available</span>
               </span>
@@ -329,9 +329,9 @@ export default function DashboardPage() {
                   <CountUp to={unassignedDoctors} duration={0.75} trigger="load" />
                 )}
               </span>
-              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">unassigned</span>
+              <span className="text-[11.5px] text-[#4b5c55] sm:text-[13px]">unassigned</span>
             </div>
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#4b5c55] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${
                   unassignedDoctors > 0
@@ -359,11 +359,11 @@ export default function DashboardPage() {
                 <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                   Patients per doctor
                 </h3>
-                <p className="text-[12px] text-[#86938e] sm:text-[12.5px]">
+                <p className="text-[12px] text-[#4b5c55] sm:text-[12.5px]">
                   Current caseload distribution across practitioners
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-[11px] font-medium text-[#596661] sm:text-[11.5px]">
+              <div className="flex items-center gap-3 text-[11px] font-medium text-[#33443e] sm:text-[11.5px]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#b6e63b]" />
                   Highest
@@ -376,11 +376,11 @@ export default function DashboardPage() {
             </div>
 
             {loading ? (
-              <div className="flex h-[210px] items-center justify-center text-sm text-[#86938e] sm:h-[260px]">
+              <div className="flex h-[210px] items-center justify-center text-sm text-[#4b5c55] sm:h-[260px]">
                 Loading chart...
               </div>
             ) : patientsPerDoctor.length === 0 ? (
-              <div className="flex h-[210px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661] sm:h-[260px]">
+              <div className="flex h-[210px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#33443e] sm:h-[260px]">
                 No doctor records available yet.
               </div>
             ) : (
@@ -397,14 +397,14 @@ export default function DashboardPage() {
                     />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#86938e', fontSize: 11 }}
+                      tick={{ fill: '#4b5c55', fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                       interval="preserveStartEnd"
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#86938e', fontSize: 12 }}
+                      tick={{ fill: '#4b5c55', fontSize: 12 }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -460,13 +460,13 @@ export default function DashboardPage() {
                   <h3 className="text-[15px] font-semibold text-[#141c19]">
                     Doctor load
                   </h3>
-                  <p className="text-[12px] text-[#86938e]">
+                  <p className="text-[12px] text-[#4b5c55]">
                     Top caseloads right now
                   </p>
                 </div>
                 <Link
                   href="/doctors"
-                  className="text-[#86938e] transition hover:text-[#0d5248]"
+                  className="text-[#4b5c55] transition hover:text-[#0d5248]"
                   aria-label="Open doctors list"
                 >
                   <ArrowUpRight className="h-4 w-4" />
@@ -474,7 +474,7 @@ export default function DashboardPage() {
               </div>
 
               {patientsPerDoctor.length === 0 ? (
-                <p className="text-[13px] text-[#86938e]">
+                <p className="text-[13px] text-[#4b5c55]">
                   No doctors registered yet.
                 </p>
               ) : (
@@ -496,7 +496,7 @@ export default function DashboardPage() {
                           </span>
                           <span className="shrink-0 pl-2 font-medium text-[#141c19] tabular-nums">
                             {doc.patientCount}
-                            <span className="text-[#98a39f]">
+                            <span className="text-[#4b5c55]">
                               {' '}
                               / {maxPatientCount}
                             </span>
@@ -526,17 +526,17 @@ export default function DashboardPage() {
               <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                 Date-based statistics
               </h3>
-              <p className="text-[12px] text-[#86938e] sm:text-[12.5px]">
+              <p className="text-[12px] text-[#4b5c55] sm:text-[12.5px]">
                 Doctors and patients added over time
               </p>
             </div>
 
             {loading ? (
-              <div className="flex h-[200px] items-center justify-center text-sm text-[#86938e] sm:h-[240px]">
+              <div className="flex h-[200px] items-center justify-center text-sm text-[#4b5c55] sm:h-[240px]">
                 Loading chart...
               </div>
             ) : dateStats.length === 0 ? (
-              <div className="flex h-[200px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661] sm:h-[240px]">
+              <div className="flex h-[200px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#33443e] sm:h-[240px]">
                 No records found for the selected range.
               </div>
             ) : (
@@ -553,14 +553,14 @@ export default function DashboardPage() {
                     />
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: '#86938e', fontSize: 11 }}
+                      tick={{ fill: '#4b5c55', fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
                       interval="preserveStartEnd"
                     />
                     <YAxis
                       allowDecimals={false}
-                      tick={{ fill: '#86938e', fontSize: 12 }}
+                      tick={{ fill: '#4b5c55', fontSize: 12 }}
                       tickLine={false}
                       axisLine={false}
                     />
@@ -593,7 +593,7 @@ export default function DashboardPage() {
                 <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                   Practitioner roster
                 </h3>
-                <p className="text-[11.5px] text-[#86938e] sm:text-[12px]">
+                <p className="text-[11.5px] text-[#4b5c55] sm:text-[12px]">
                   Tap any doctor to open full profile
                 </p>
               </div>
@@ -607,7 +607,7 @@ export default function DashboardPage() {
             </div>
 
             {patientsPerDoctor.length === 0 ? (
-              <div className="p-6 text-center text-[13px] text-[#86938e] sm:p-8">
+              <div className="p-6 text-center text-[13px] text-[#4b5c55] sm:p-8">
                 No doctors yet. Add your first doctor from the Doctors page.
               </div>
             ) : (
@@ -624,7 +624,7 @@ export default function DashboardPage() {
                         <p className="break-words text-[13.5px] font-medium text-[#141c19]">
                           {doc.name}
                         </p>
-                        <p className="break-words text-[11.5px] text-[#596661]">
+                        <p className="break-words text-[11.5px] text-[#33443e]">
                           {doc.specialization}
                         </p>
                       </div>
@@ -640,7 +640,7 @@ export default function DashboardPage() {
                 <div className="hidden overflow-x-auto sm:block">
                   <table className="w-full text-left text-[13px]">
                     <thead>
-                      <tr className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[11.5px] font-medium text-[#86938e]">
+                      <tr className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[11.5px] font-medium text-[#4b5c55]">
                         <th className="px-5 py-2.5">Doctor</th>
                         <th className="px-5 py-2.5">Specialization</th>
                         <th className="px-5 py-2.5 text-right">Patients</th>
@@ -660,7 +660,7 @@ export default function DashboardPage() {
                               {doc.name}
                             </Link>
                           </td>
-                          <td className="px-5 py-3 text-[#596661]">
+                          <td className="px-5 py-3 text-[#33443e]">
                             {doc.specialization}
                           </td>
                           <td className="px-5 py-3 text-right">

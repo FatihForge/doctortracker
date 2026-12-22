@@ -47,7 +47,7 @@ export default function Modal({
             {subtitle && (
               <p
                 id={subtitleId}
-                className="mt-0.5 text-xs text-[#5c6864] sm:text-sm"
+                className="mt-0.5 text-xs text-[#33443e] sm:text-sm"
               >
                 {subtitle}
               </p>
@@ -56,7 +56,7 @@ export default function Modal({
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#5c6864] transition hover:bg-[#f4f5f2] hover:text-[#161e1c] motion-reduce:transition-none sm:h-auto sm:w-auto sm:rounded-lg sm:p-1.5"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-[#33443e] transition hover:bg-[#f4f5f2] hover:text-[#161e1c] motion-reduce:transition-none sm:h-auto sm:w-auto sm:rounded-lg sm:p-1.5"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" />

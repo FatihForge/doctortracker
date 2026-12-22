@@ -243,9 +243,9 @@ export default function DoctorsPage() {
               <span className="font-bold tabular-nums">
                 {pagination?.total ?? doctors.length}
               </span>{' '}
-              <span className="font-normal text-[#5c6b65]">doctors</span>
+              <span className="font-normal text-[#33443e]">doctors</span>
             </h2>
-            <p className="hidden text-[12.5px] text-[#5c6b65] sm:block">
+            <p className="hidden text-[12.5px] text-[#33443e] sm:block">
               One profile per practitioner with full patient roster.
             </p>
           </div>
@@ -270,7 +270,7 @@ export default function DoctorsPage() {
           </div>
         </div>
 
-        <p className="text-[12px] text-[#5c6b65] sm:hidden">
+        <p className="text-[12px] text-[#33443e] sm:hidden">
           One profile per practitioner with full patient roster.
         </p>
 
@@ -309,35 +309,35 @@ export default function DoctorsPage() {
 
             <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0 xl:flex-nowrap">
               <div className="relative min-w-0 sm:w-[155px] xl:w-[150px] 2xl:w-[180px]">
-                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder="Search doctor..."
-                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#4b5c55] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
                 />
               </div>
 
               <div className="relative min-w-0 sm:w-[125px] xl:w-[120px] 2xl:w-[145px]">
-                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={specialization}
                   onChange={(e) => setSpecialization(e.target.value)}
                   placeholder="Specialty"
-                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#4b5c55] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
                 />
               </div>
 
               <div className="relative min-w-0 sm:w-[130px] xl:w-[125px] 2xl:w-[150px]">
-                <Building2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <Building2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={hospital}
                   onChange={(e) => setHospital(e.target.value)}
                   placeholder="Hospital"
-                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#4b5c55] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
                 />
               </div>
 
@@ -358,7 +358,7 @@ export default function DoctorsPage() {
                   className={`inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-[10px] border transition ${
                     hasActiveFilters
                       ? 'border-[#cfd7d1] bg-white text-[#3f4d47] hover:bg-[#dfe6e1] hover:text-[#0f1715]'
-                      : 'cursor-not-allowed border-transparent bg-transparent text-[#86938e]/50'
+                      : 'cursor-not-allowed border-transparent bg-transparent text-[#4b5c55]/50'
                   }`}
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
@@ -376,16 +376,16 @@ export default function DoctorsPage() {
 
         {/* Doctors Card Grid */}
         {loading ? (
-          <div className="medicore-card rounded-[18px] p-10 text-center text-sm text-[#596661]">
+          <div className="medicore-card rounded-[18px] p-10 text-center text-sm text-[#33443e]">
             Loading doctors...
           </div>
         ) : doctors.length === 0 ? (
           <div className="medicore-card rounded-[18px] p-10 text-center">
-            <Stethoscope className="mx-auto h-8 w-8 text-[#86938e]" />
+            <Stethoscope className="mx-auto h-8 w-8 text-[#4b5c55]" />
             <p className="mt-2 text-sm font-medium text-[#141c19]">
               No doctors found
             </p>
-            <p className="mt-1 text-xs text-[#86938e]">
+            <p className="mt-1 text-xs text-[#4b5c55]">
               Try adjusting your filters or add a new doctor.
             </p>
           </div>
@@ -438,22 +438,22 @@ export default function DoctorsPage() {
                           </div>
                         </div>
 
-                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98a39f] transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0d5248]" />
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#4b5c55] transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0d5248]" />
                       </div>
 
-                      <div className="mt-3.5 space-y-1.5 text-[12px] text-[#596661] sm:mt-4 sm:text-[12.5px]">
+                      <div className="mt-3.5 space-y-1.5 text-[12px] text-[#33443e] sm:mt-4 sm:text-[12.5px]">
                         <p className="flex min-w-0 items-start gap-2 sm:items-center">
-                          <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86938e] sm:mt-0" />
+                          <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4b5c55] sm:mt-0" />
                           <span className="break-words sm:truncate">
                             {doc.hospital}
                           </span>
                         </p>
                         <p className="flex min-w-0 items-center gap-2 tabular-nums">
-                          <Phone className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
+                          <Phone className="h-3.5 w-3.5 shrink-0 text-[#4b5c55]" />
                           <span className="break-all">{doc.phone}</span>
                         </p>
                         <p className="flex min-w-0 items-start gap-2 sm:items-center">
-                          <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86938e] sm:mt-0" />
+                          <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4b5c55] sm:mt-0" />
                           <span className="break-all sm:truncate">
                             {doc.email}
                           </span>
@@ -462,7 +462,7 @@ export default function DoctorsPage() {
                     </div>
 
                     <div className="mt-3.5 flex items-center justify-between border-t border-[#f0f2ed] pt-3 sm:mt-4 sm:pt-3.5">
-                      <span className="text-[12px] font-medium text-[#86938e] transition group-hover:text-[#0d5248]">
+                      <span className="text-[12px] font-medium text-[#4b5c55] transition group-hover:text-[#0d5248]">
                         View full profile
                       </span>
 
@@ -514,7 +514,7 @@ export default function DoctorsPage() {
                 Search doctor
               </label>
               <div className="relative">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={mobileSearch}
@@ -530,7 +530,7 @@ export default function DoctorsPage() {
                 Specialization
               </label>
               <div className="relative">
-                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={mobileSpecialization}
@@ -546,7 +546,7 @@ export default function DoctorsPage() {
                 Hospital
               </label>
               <div className="relative">
-                <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#4b5c55]" />
                 <input
                   type="text"
                   value={mobileHospital}

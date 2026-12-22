@@ -100,7 +100,7 @@ export default function ProfilePage() {
               <h2 className="text-base font-semibold text-[#161e1c]">
                 Profile Information
               </h2>
-              <p className="text-xs text-[#5c6864]">
+              <p className="text-xs text-[#33443e]">
                 Manage your administrator identity
               </p>
             </div>
@@ -172,7 +172,7 @@ export default function ProfilePage() {
                 <h2 className="text-base font-semibold text-[#161e1c]">
                   Change Password
                 </h2>
-                <p className="text-xs text-[#5c6864]">
+                <p className="text-xs text-[#33443e]">
                   Use at least 6 characters
                 </p>
               </div>
@@ -181,7 +181,7 @@ export default function ProfilePage() {
             <button
               type="button"
               onClick={() => setShowPasswords((prev) => !prev)}
-              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] px-2.5 py-1.5 text-xs font-medium text-[#5c6864] hover:bg-[#f4f5f2]"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] px-2.5 py-1.5 text-xs font-medium text-[#33443e] hover:bg-[#f4f5f2]"
             >
               {showPasswords ? (
                 <>

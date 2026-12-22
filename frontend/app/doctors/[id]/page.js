@@ -279,7 +279,7 @@ function DoctorProfileContent() {
         )}
 
         {loadingDoctor ? (
-          <div className="rounded-2xl border border-[#e6e8e4] bg-white p-10 text-center text-sm text-[#5c6864]">
+          <div className="rounded-2xl border border-[#e6e8e4] bg-white p-10 text-center text-sm text-[#33443e]">
             Loading doctor profile...
           </div>
         ) : !doctor ? (
@@ -305,7 +305,7 @@ function DoctorProfileContent() {
                       <h2 className="text-lg font-semibold text-[#141c19]">
                         Edit Doctor Details
                       </h2>
-                      <p className="text-xs text-[#86938e]">
+                      <p className="text-xs text-[#4b5c55]">
                         Update fields below and click Save changes
                       </p>
                     </div>
@@ -345,7 +345,7 @@ function DoctorProfileContent() {
 
                   <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                         Name <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -360,7 +360,7 @@ function DoctorProfileContent() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                         Specialization <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -378,7 +378,7 @@ function DoctorProfileContent() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                         Hospital <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -393,7 +393,7 @@ function DoctorProfileContent() {
                     </div>
 
                     <div>
-                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                         Phone <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -415,7 +415,7 @@ function DoctorProfileContent() {
                     </div>
 
                     <div className="sm:col-span-2">
-                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                      <label className="mb-1 block text-xs font-medium text-[#33443e]">
                         Email <span className="text-red-500">*</span>
                       </label>
                       <input
@@ -457,7 +457,7 @@ function DoctorProfileContent() {
                         </span>
                       </div>
 
-                      <div className="mt-2.5 grid grid-cols-1 gap-1.5 text-[13px] text-[#596661] sm:grid-cols-2 sm:gap-2 sm:text-sm">
+                      <div className="mt-2.5 grid grid-cols-1 gap-1.5 text-[13px] text-[#33443e] sm:grid-cols-2 sm:gap-2 sm:text-sm">
                         <p className="flex min-w-0 items-start gap-2 sm:items-center">
                           <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248] sm:mt-0" />
                           <span className="break-words">{doctor.hospital}</span>
@@ -675,11 +675,11 @@ function DoctorProfileContent() {
               </div>
 
               {loadingPatients ? (
-                <div className="p-8 text-center text-sm text-[#5c6864]">
+                <div className="p-8 text-center text-sm text-[#33443e]">
                   Loading patients...
                 </div>
               ) : patients.length === 0 ? (
-                <div className="p-8 text-center text-sm text-[#5c6864]">
+                <div className="p-8 text-center text-sm text-[#33443e]">
                   No patients assigned to this doctor yet.
                 </div>
               ) : (
@@ -709,13 +709,13 @@ function DoctorProfileContent() {
                           <p className="break-words text-[14px] font-semibold text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline sm:text-[15px]">
                             {pat.name}
                             {pat.age !== undefined && (
-                              <span className="ml-1.5 text-xs font-normal text-[#5c6864]">
+                              <span className="ml-1.5 text-xs font-normal text-[#33443e]">
                                 ({pat.age} yrs
                                 {pat.bloodGroup ? ` • ${pat.bloodGroup}` : ''})
                               </span>
                             )}
                           </p>
-                          <p className="break-words text-[12px] text-[#5c6864]">
+                          <p className="break-words text-[12px] text-[#33443e]">
                             {pat.condition} • {pat.phone} • {pat.address}
                           </p>
                         </div>

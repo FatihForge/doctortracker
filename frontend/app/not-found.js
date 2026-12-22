@@ -29,7 +29,7 @@ export default function NotFound() {
     <div className="flex min-h-screen items-center justify-center bg-[#f7f8f6]">
       <div className="flex items-center gap-3 rounded-2xl border border-[#e6e8e4] bg-white px-5 py-3.5 shadow-xs">
         <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#0e4d45] border-t-transparent" />
-        <span className="text-sm font-medium text-[#5c6864]">
+        <span className="text-sm font-medium text-[#33443e]">
           Redirecting...
         </span>
       </div>

@@ -94,7 +94,7 @@ export default function ImageUpload({
         </div>
 
         <div className="relative min-w-0 flex-1">
-          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+          <Link2 className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#4b5c55]" />
           <input
             type="url"
             value={value}

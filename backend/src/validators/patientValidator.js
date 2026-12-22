@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 const { parseStrictDate } = require('../utils/queryHelpers');
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const GENDERS = ['Male', 'Female', 'Other'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
@@ -17,6 +18,7 @@ function validatePatientBaseFields(body) {
   const address = typeof body.address === 'string' ? body.address.trim() : '';
   const bloodGroup =
     typeof body.bloodGroup === 'string' ? body.bloodGroup.trim().toUpperCase() : '';
+  const gender = typeof body.gender === 'string' ? body.gender.trim() : '';
   const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
   const photo = typeof body.photo === 'string' ? body.photo.trim() : '';
 
@@ -43,6 +45,9 @@ function validatePatientBaseFields(body) {
   }
   if (bloodGroup && !BLOOD_GROUPS.includes(bloodGroup)) {
     errors.push('Invalid blood group');
+  }
+  if (gender && !GENDERS.includes(gender)) {
+    errors.push('Gender must be Male, Female, or Other');
   }
   if (email && !EMAIL_REGEX.test(email)) {
     errors.push('Please provide a valid email address');
@@ -80,6 +85,7 @@ function validatePatientBaseFields(body) {
       phone,
       address,
       age: parsedAge,
+      gender,
       bloodGroup,
       email,
       photo,

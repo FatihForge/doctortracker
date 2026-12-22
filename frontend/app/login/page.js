@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Activity, Eye, EyeOff, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Lock, Mail } from 'lucide-react';
 import { getErrorMessage } from '@/lib/api';
 import { getCurrentAdmin, loginAdmin } from '@/services/authService';
 
@@ -54,10 +54,10 @@ export default function LoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f7f8f6]">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#e6e8e4] bg-white px-5 py-3.5 shadow-xs">
-          <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#0e4d45] border-t-transparent" />
-          <span className="text-sm font-medium text-[#5c6864]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f5f1]">
+        <div className="medicore-card flex items-center gap-3 rounded-2xl px-5 py-3.5">
+          <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0d5248] border-t-transparent" />
+          <span className="text-sm font-medium text-[#596661]">
             Checking session...
           </span>
         </div>
@@ -66,103 +66,145 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f7f8f6] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#e6e8e4] bg-white p-6 shadow-sm sm:p-8">
-        <div className="mb-6 flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#0e4d45] text-white">
-            <Activity className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold tracking-tight text-[#161e1c]">
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-4 sm:p-6">
+      <div className="animate-panel grid w-full max-w-[920px] overflow-hidden rounded-[24px] border border-[#e5e8e2] bg-white shadow-[0_8px_30px_rgba(20,28,25,0.06)] lg:grid-cols-12">
+        {/* Left brand panel matching MediCore lime-mint aesthetic */}
+        <section className="medicore-insight hidden flex-col justify-between p-9 lg:col-span-5 lg:flex">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0d5248] text-white">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+                <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8" fill="currentColor" />
+                <rect x="3.5" y="10.2" width="17" height="3.6" rx="1.8" fill="currentColor" />
+                <circle cx="12" cy="12" r="2.2" fill="#dcf67e" />
+              </svg>
+            </div>
+            <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
               Doctor Tracker
-            </h1>
-            <p className="text-sm text-[#5c6864]">
-              Administrator Sign In
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-[11px] font-semibold text-[#0d5248]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#0d5248]" />
+              Administrator Portal
+            </span>
+            <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-[#141c19]">
+              Calm, clear oversight for doctors and patients.
+            </h2>
+            <p className="text-[13.5px] leading-relaxed text-[#354b44]">
+              Manage practitioner rosters, patient assignments, visit dates, and live caseload analytics from one workspace.
             </p>
           </div>
-        </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
+          <p className="text-[12px] font-medium text-[#354b44]/80">
+            Authorized administrators only
+          </p>
+        </section>
 
-        <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-          <div>
-            <label
-              htmlFor="email"
-              className="mb-1.5 block text-sm font-medium text-[#161e1c]"
-            >
-              Email <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#87928e]" />
-              <input
-                id="email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@doctortracker.local"
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] py-2.5 pl-10 pr-3.5 text-sm text-[#161e1c] outline-none transition focus:border-[#0e4d45] focus:bg-white"
-              />
+        {/* Right sign-in form */}
+        <section className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
+          <div className="mb-7 flex items-center gap-2.5 lg:hidden">
+            <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0d5248] text-white">
+              <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">
+                <rect x="10.2" y="3.5" width="3.6" height="17" rx="1.8" fill="currentColor" />
+                <rect x="3.5" y="10.2" width="17" height="3.6" rx="1.8" fill="currentColor" />
+                <circle cx="12" cy="12" r="2.2" fill="#dcf67e" />
+              </svg>
             </div>
+            <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
+              Doctor Tracker
+            </span>
           </div>
 
-          <div>
-            <label
-              htmlFor="password"
-              className="mb-1.5 block text-sm font-medium text-[#161e1c]"
+          <h1 className="text-[24px] font-semibold tracking-tight text-[#141c19]">
+            Sign in
+          </h1>
+          <p className="mt-1 text-[13.5px] text-[#86938e]">
+            Enter your administrator credentials to continue.
+          </p>
+
+          {error && (
+            <div
+              role="alert"
+              className="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] text-red-700"
             >
-              Password <span className="text-red-500">*</span>
-            </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#87928e]" />
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
-                required
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] py-2.5 pl-10 pr-11 text-sm text-[#161e1c] outline-none transition focus:border-[#0e4d45] focus:bg-white"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((prev) => !prev)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-[#5c6864] hover:bg-[#e6e8e4]/60 hover:text-[#161e1c]"
-                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              {error}
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
+            <div>
+              <label
+                htmlFor="email"
+                className="mb-1.5 block text-[13px] font-medium text-[#141c19]"
               >
-                {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
-                ) : (
-                  <Eye className="h-4 w-4" />
-                )}
-              </button>
+                Email
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  id="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@doctortracker.local"
+                  className="h-11 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-10 pr-3.5 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white"
+                />
+              </div>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0e4d45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting ? (
-              <>
-                <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                Signing in...
-              </>
-            ) : (
-              'Sign In'
-            )}
-          </button>
-        </form>
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-[13px] font-medium text-[#141c19]"
+              >
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="h-11 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-10 pr-11 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1.5 text-[#596661] hover:bg-[#ecefe9] hover:text-[#141c19]"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-[#0d5248] px-4 text-[14px] font-semibold text-white shadow-[0_2px_6px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {submitting ? (
+                <>
+                  <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                  Signing in...
+                </>
+              ) : (
+                'Sign in'
+              )}
+            </button>
+          </form>
+        </section>
       </div>
     </main>
   );

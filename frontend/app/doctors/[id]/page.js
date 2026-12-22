@@ -35,6 +35,7 @@ import {
 } from '@/services/doctorService';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const GENDERS = ['Male', 'Female', 'Other'];
 
 const INITIAL_PATIENT_FORM = {
   name: '',
@@ -42,6 +43,7 @@ const INITIAL_PATIENT_FORM = {
   phone: '',
   address: '',
   age: '',
+  gender: '',
   bloodGroup: '',
   email: '',
   photo: '',
@@ -437,6 +439,23 @@ function DoctorProfileContent() {
                     placeholder="Age *"
                     className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
                   />
+                  <select
+                    value={patientForm.gender}
+                    onChange={(e) =>
+                      setPatientForm({
+                        ...patientForm,
+                        gender: e.target.value,
+                      })
+                    }
+                    className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+                  >
+                    <option value="">Gender (optional)</option>
+                    {GENDERS.map((g) => (
+                      <option key={g} value={g}>
+                        {g}
+                      </option>
+                    ))}
+                  </select>
                   <select
                     value={patientForm.bloodGroup}
                     onChange={(e) =>

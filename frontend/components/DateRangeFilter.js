@@ -5,11 +5,11 @@ import { Calendar } from 'lucide-react';
 import { formatDateInput, getDateBounds } from '@/lib/inputHelpers';
 
 const PRESETS = [
-  { key: 'all', label: 'All Time' },
+  { key: 'all', label: 'All' },
   { key: 'today', label: 'Today' },
-  { key: '7d', label: 'Last 7 Days' },
-  { key: '30d', label: 'Last 30 Days' },
-  { key: '3m', label: 'Last 3 Months' },
+  { key: '7d', label: '7 days' },
+  { key: '30d', label: '30 days' },
+  { key: '3m', label: '3 months' },
   { key: 'custom', label: 'Custom' },
 ];
 
@@ -70,13 +70,8 @@ export default function DateRangeFilter({
     !startDate && !endDate && preset !== 'custom' ? 'all' : preset;
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-[#5c6864]">
-          <Calendar className="h-3.5 w-3.5 text-[#0e4d45]" />
-          Date:
-        </span>
-
+    <div className="space-y-2.5">
+      <div className="inline-flex max-w-full flex-wrap items-center gap-0.5 rounded-full bg-[#ecefe9] p-1">
         {PRESETS.map((item) => {
           const active = activeKey === item.key;
           return (
@@ -84,12 +79,18 @@ export default function DateRangeFilter({
               key={item.key}
               type="button"
               onClick={() => selectPreset(item.key)}
-              className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12.5px] font-medium transition ${
                 active
-                  ? 'bg-[#0e4d45] text-white'
-                  : 'border border-[#e6e8e4] bg-[#f7f8f6] text-[#5c6864] hover:bg-[#e8f4f0] hover:text-[#0e4d45]'
+                  ? 'bg-[#151b18] text-white shadow-[0_1px_2px_rgba(0,0,0,0.16)]'
+                  : 'text-[#596661] hover:text-[#141c19]'
               }`}
             >
+              {active && item.key === 'today' && (
+                <span className="h-1.5 w-1.5 rounded-full bg-[#dcf67e]" />
+              )}
+              {item.key === 'custom' && (
+                <Calendar className="h-3 w-3 opacity-80" />
+              )}
               {item.label}
             </button>
           );
@@ -97,10 +98,10 @@ export default function DateRangeFilter({
       </div>
 
       {preset === 'custom' && (
-        <div className="flex flex-col gap-2.5 rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] p-3 sm:flex-row sm:items-end">
+        <div className="flex flex-col gap-2.5 rounded-2xl border border-[#e5e8e2] bg-white p-3 shadow-xs sm:flex-row sm:items-end">
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-[#5c6864]">
-              From Date
+            <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+              From date
             </label>
             <input
               type="date"
@@ -108,13 +109,13 @@ export default function DateRangeFilter({
               max={oneMonthAheadStr}
               value={customStart}
               onChange={(e) => setCustomStart(e.target.value)}
-              className="w-full rounded-xl border border-[#e6e8e4] bg-white px-3 py-1.5 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45]"
+              className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-1.5 text-[13px] text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
             />
           </div>
 
           <div className="flex-1">
-            <label className="mb-1 block text-xs font-medium text-[#5c6864]">
-              To Date
+            <label className="mb-1 block text-[11.5px] font-medium text-[#596661]">
+              To date
             </label>
             <input
               type="date"
@@ -122,16 +123,16 @@ export default function DateRangeFilter({
               max={oneMonthAheadStr}
               value={customEnd}
               onChange={(e) => setCustomEnd(e.target.value)}
-              className="w-full rounded-xl border border-[#e6e8e4] bg-white px-3 py-1.5 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45]"
+              className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-1.5 text-[13px] text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
             />
           </div>
 
           <button
             type="button"
             onClick={handleCustomApply}
-            className="rounded-xl bg-[#0e4d45] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#0a3b35]"
+            className="rounded-xl bg-[#0d5248] px-4 py-2 text-[12.5px] font-semibold text-white transition hover:bg-[#093e36]"
           >
-            Apply Range
+            Apply
           </button>
         </div>
       )}

@@ -216,19 +216,32 @@ export default function DoctorsPage() {
   return (
     <AppShell
       title="Doctors"
-      subtitle="Manage practitioners and open full profiles"
-      actions={
-        <button
-          type="button"
-          onClick={openCreateDoctorModal}
-          className="inline-flex items-center gap-2 rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35]"
-        >
-          <Plus className="h-4 w-4" />
-          <span>Add Doctor</span>
-        </button>
-      }
+      sectionLabel="Patient care"
     >
       <div className="space-y-5">
+        {/* Editorial Count Header matching MediCore patients.png */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-[28px] leading-tight tracking-tight text-[#141c19] sm:text-[32px]">
+              <span className="font-semibold tabular-nums">
+                {pagination?.total ?? doctors.length}
+              </span>{' '}
+              <span className="font-normal text-[#7c8883]">doctors</span>
+            </h2>
+            <p className="mt-1 text-[13px] text-[#86938e]">
+              One profile per practitioner with full patient roster and contact details.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openCreateDoctorModal}
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0d5248] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36]"
+          >
+            <Plus className="h-4 w-4" />
+            <span>Add doctor</span>
+          </button>
+        </div>
+
         {successMsg && (
           <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <span>{successMsg}</span>
@@ -338,21 +351,21 @@ export default function DoctorsPage() {
             <>
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#e6e8e4] bg-[#f7f8f6] text-xs font-semibold text-[#5c6864] uppercase">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#86938e]">
                     <tr>
-                      <th className="px-5 py-3.5">Doctor</th>
-                      <th className="px-5 py-3.5">Specialization</th>
-                      <th className="px-5 py-3.5">Hospital</th>
-                      <th className="px-5 py-3.5">Contact</th>
-                      <th className="px-5 py-3.5">Added</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3">Doctor</th>
+                      <th className="px-5 py-3">Specialization</th>
+                      <th className="px-5 py-3">Hospital</th>
+                      <th className="px-5 py-3">Contact</th>
+                      <th className="px-5 py-3">Added</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e6e8e4]">
+                  <tbody className="divide-y divide-[#f0f2ed]">
                     {doctors.map((doc) => (
-                      <tr key={doc._id} className="hover:bg-[#f7f8f6]/70">
-                        <td className="px-5 py-4">
+                      <tr key={doc._id} className="transition hover:bg-[#eef6f4]">
+                        <td className="px-5 py-3.5">
                           <Link
                             href={`/doctors/${doc._id}`}
                             className="group flex items-center gap-3"
@@ -362,20 +375,21 @@ export default function DoctorsPage() {
                               <img
                                 src={doc.photo}
                                 alt={doc.name}
-                                className="h-9 w-9 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                                className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
                               />
                             ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-xs font-semibold text-[#0d5248]">
                                 {doc.name.slice(0, 2).toUpperCase()}
                               </div>
                             )}
-                            <span className="font-medium text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline">
+                            <span className="font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
                               {doc.name}
                             </span>
                           </Link>
                         </td>
-                        <td className="px-5 py-4">
-                          <span className="inline-flex rounded-full bg-[#e8f4f0] px-2.5 py-0.5 text-xs font-medium text-[#0e4d45]">
+                        <td className="px-5 py-3.5">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[12px] font-medium text-[#176e44]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
                             {doc.specialization}
                           </span>
                         </td>

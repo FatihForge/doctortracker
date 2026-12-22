@@ -35,6 +35,7 @@ import {
 } from '@/services/patientService';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const GENDERS = ['Male', 'Female', 'Other'];
 
 function PatientProfileContent() {
   const { id } = useParams();
@@ -55,6 +56,7 @@ function PatientProfileContent() {
     phone: '',
     address: '',
     age: '',
+    gender: '',
     bloodGroup: '',
     email: '',
     photo: '',
@@ -110,6 +112,7 @@ function PatientProfileContent() {
       phone: patient.phone || '',
       address: patient.address || '',
       age: patient.age ?? '',
+      gender: patient.gender || '',
       bloodGroup: patient.bloodGroup || '',
       email: patient.email || '',
       photo: patient.photo || '',
@@ -260,6 +263,7 @@ function PatientProfileContent() {
                       )}
                       <span className="inline-flex rounded-full bg-[#f4f5f2] px-3 py-0.5 text-xs font-medium text-[#5c6864]">
                         Age: {patient.age ?? '—'} yrs
+                        {patient.gender ? ` · ${patient.gender}` : ''}
                       </span>
                     </div>
                   </div>
@@ -288,49 +292,65 @@ function PatientProfileContent() {
                 </div>
               </div>
 
-              <div className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
-                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
-                  <p className="text-xs font-medium text-[#87928e]">
-                    Mobile Number
+              <div className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
+                <div className="rounded-xl border border-[#f2e2b8] bg-[#fef8e7] p-3.5">
+                  <p className="text-[11px] font-medium text-[#926b17]">
+                    Mobile number
                   </p>
-                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
-                    <Phone className="h-4 w-4 text-[#0e4d45]" />
+                  <p className="mt-1 flex items-center gap-2 font-semibold text-[#141c19] tabular-nums">
+                    <Phone className="h-4 w-4 text-[#b4690e]" />
                     {patient.phone || '—'}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
-                  <p className="text-xs font-medium text-[#87928e]">Email</p>
-                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
-                    <Mail className="h-4 w-4 text-[#0e4d45]" />
-                    {patient.email || 'Not provided'}
+                <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                  <p className="text-[11px] font-medium text-[#86938e]">Email</p>
+                  <p className="mt-1 flex items-center gap-2 truncate font-medium text-[#141c19]">
+                    <Mail className="h-4 w-4 shrink-0 text-[#0d5248]" />
+                    <span className="truncate">
+                      {patient.email || 'Not provided'}
+                    </span>
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#f7f8f6] p-3.5 sm:col-span-2">
-                  <p className="text-xs font-medium text-[#87928e]">Address</p>
-                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
-                    <MapPin className="h-4 w-4 text-[#0e4d45]" />
+                <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                  <p className="text-[11px] font-medium text-[#86938e]">
+                    Visit date
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19] tabular-nums">
+                    <Calendar className="h-4 w-4 text-[#0d5248]" />
+                    {patient.visitDate
+                      ? new Date(patient.visitDate).toLocaleDateString()
+                      : new Date(patient.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#f5f6f2] p-3.5 sm:col-span-2 lg:col-span-3">
+                  <p className="text-[11px] font-medium text-[#86938e]">
+                    Address
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19]">
+                    <MapPin className="h-4 w-4 shrink-0 text-[#0d5248]" />
                     {patient.address || '—'}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
-                  <p className="text-xs font-medium text-[#87928e]">
-                    Registered Date
+                <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                  <p className="text-[11px] font-medium text-[#86938e]">
+                    Registered
                   </p>
-                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
-                    <Calendar className="h-4 w-4 text-[#0e4d45]" />
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19] tabular-nums">
+                    <Calendar className="h-4 w-4 text-[#0d5248]" />
                     {new Date(patient.createdAt).toLocaleDateString()}
                   </p>
                 </div>
 
-                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
-                  <p className="text-xs font-medium text-[#87928e]">
-                    Last Updated
+                <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                  <p className="text-[11px] font-medium text-[#86938e]">
+                    Last updated
                   </p>
-                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
-                    <Calendar className="h-4 w-4 text-[#0e4d45]" />
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19] tabular-nums">
+                    <Calendar className="h-4 w-4 text-[#0d5248]" />
                     {new Date(patient.updatedAt).toLocaleDateString()}
                   </p>
                 </div>
@@ -511,7 +531,27 @@ function PatientProfileContent() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Gender
+              </label>
+              <select
+                value={editForm.gender}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, gender: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              >
+                <option value="">Not specified</option>
+                {GENDERS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label className="mb-1 block text-sm font-medium text-[#161e1c]">
                 Blood Group

@@ -32,6 +32,7 @@ import {
 } from '@/services/patientService';
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const GENDERS = ['Male', 'Female', 'Other'];
 
 export default function PatientsPage() {
   const [patients, setPatients] = useState([]);
@@ -57,6 +58,7 @@ export default function PatientsPage() {
     phone: '',
     address: '',
     age: '',
+    gender: '',
     bloodGroup: '',
     email: '',
     photo: '',
@@ -117,8 +119,13 @@ export default function PatientsPage() {
     let active = true;
     async function loadPatients() {
       try {
+        const urlSearch =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('search') || ''
+            : '';
+        const effectiveSearch = search.trim() || urlSearch.trim();
         const params = { page, limit: 10 };
-        if (search.trim()) params.search = search.trim();
+        if (effectiveSearch) params.search = effectiveSearch;
         if (condition.trim()) params.condition = condition.trim();
         if (doctorIdFilter) params.doctorId = doctorIdFilter;
         if (startDate) params.startDate = startDate;
@@ -126,6 +133,7 @@ export default function PatientsPage() {
 
         const data = await getPatients(params);
         if (active) {
+          if (urlSearch && !search) setSearch(urlSearch);
           setPatients(data.patients || []);
           setPagination(data.pagination || null);
           setError('');
@@ -173,6 +181,7 @@ export default function PatientsPage() {
       phone: patient.phone || '',
       address: patient.address || '',
       age: patient.age ?? '',
+      gender: patient.gender || '',
       bloodGroup: patient.bloodGroup || '',
       email: patient.email || '',
       photo: patient.photo || '',
@@ -261,9 +270,31 @@ export default function PatientsPage() {
   return (
     <AppShell
       title="Patients"
-      subtitle="Search, filter, edit, reassign, and manage all patients"
+      sectionLabel="Patient care"
     >
       <div className="space-y-5">
+        {/* Editorial Count Header matching MediCore patients.png */}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <h2 className="text-[28px] leading-tight tracking-tight text-[#141c19] sm:text-[32px]">
+              <span className="font-semibold tabular-nums">
+                {pagination?.total ?? patients.length}
+              </span>{' '}
+              <span className="font-normal text-[#7c8883]">patients</span>
+            </h2>
+            <p className="mt-1 text-[13px] text-[#86938e]">
+              One record per patient across every doctor and medical condition.
+            </p>
+          </div>
+          <Link
+            href="/doctors"
+            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0d5248] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36]"
+          >
+            <Stethoscope className="h-4 w-4" />
+            <span>Add via doctor</span>
+          </Link>
+        </div>
+
         {successMsg && (
           <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <span>{successMsg}</span>
@@ -379,21 +410,21 @@ export default function PatientsPage() {
             <>
               {/* Desktop Table */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-sm">
-                  <thead className="border-b border-[#e6e8e4] bg-[#f7f8f6] text-xs font-semibold text-[#5c6864] uppercase">
+                <table className="w-full text-left text-[13.5px]">
+                  <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#86938e]">
                     <tr>
-                      <th className="px-5 py-3.5">Patient</th>
-                      <th className="px-5 py-3.5">Age / Blood</th>
-                      <th className="px-5 py-3.5">Contact & Address</th>
-                      <th className="px-5 py-3.5">Condition</th>
-                      <th className="px-5 py-3.5">Assigned Doctor</th>
-                      <th className="px-5 py-3.5 text-right">Actions</th>
+                      <th className="px-5 py-3">Patient</th>
+                      <th className="px-5 py-3">Age / Blood</th>
+                      <th className="px-5 py-3">Contact &amp; address</th>
+                      <th className="px-5 py-3">Condition</th>
+                      <th className="px-5 py-3">Primary doctor</th>
+                      <th className="px-5 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#e6e8e4]">
+                  <tbody className="divide-y divide-[#f0f2ed]">
                     {patients.map((pat) => (
-                      <tr key={pat._id} className="hover:bg-[#f7f8f6]/70">
-                        <td className="px-5 py-4">
+                      <tr key={pat._id} className="transition hover:bg-[#eef6f4]">
+                        <td className="px-5 py-3.5">
                           <Link
                             href={`/patients/${pat._id}`}
                             className="group flex items-center gap-3"
@@ -403,56 +434,76 @@ export default function PatientsPage() {
                               <img
                                 src={pat.photo}
                                 alt={pat.name}
-                                className="h-9 w-9 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                                className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
                               />
                             ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-xs font-semibold text-[#0d5248]">
                                 {pat.name.slice(0, 2).toUpperCase()}
                               </div>
                             )}
                             <div>
-                              <div className="font-medium text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline">
+                              <div className="font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
                                 {pat.name}
                               </div>
-                              <div className="text-xs text-[#87928e]">
+                              <div className="text-[11.5px] text-[#86938e]">
                                 Added{' '}
                                 {new Date(pat.createdAt).toLocaleDateString()}
                               </div>
                             </div>
                           </Link>
                         </td>
-                        <td className="px-5 py-4 text-xs text-[#5c6864]">
-                          <div>{pat.age !== undefined ? `${pat.age} yrs` : '—'}</div>
+                        <td className="px-5 py-3.5 text-[12.5px] text-[#596661]">
+                          <div className="tabular-nums">
+                            {pat.age !== undefined ? `${pat.age} yrs` : '—'}
+                            {pat.gender ? ` · ${pat.gender}` : ''}
+                          </div>
                           {pat.bloodGroup && (
-                            <span className="mt-0.5 inline-flex rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700">
+                            <span className="mt-0.5 inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[11px] font-semibold text-[#b42318]">
                               {pat.bloodGroup}
                             </span>
                           )}
                         </td>
-                        <td className="px-5 py-4 text-xs text-[#5c6864]">
-                          <div>{pat.phone || '—'}</div>
-                          <div className="max-w-[180px] truncate text-[#87928e]" title={pat.address}>
+                        <td className="px-5 py-3.5 text-[12.5px] text-[#596661]">
+                          <div className="tabular-nums">{pat.phone || '—'}</div>
+                          <div
+                            className="max-w-[180px] truncate text-[11.5px] text-[#86938e]"
+                            title={pat.address}
+                          >
                             {pat.address || '—'}
                           </div>
                           {pat.email && (
-                            <div className="text-[#87928e]">{pat.email}</div>
+                            <div className="text-[11.5px] text-[#86938e]">
+                              {pat.email}
+                            </div>
                           )}
                         </td>
-                        <td className="px-5 py-4">
-                          <span className="inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
+                        <td className="px-5 py-3.5">
+                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef4e0] px-2.5 py-0.5 text-[12px] font-medium text-[#a16207]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
                             {pat.condition}
                           </span>
                         </td>
-                        <td className="px-5 py-4 text-[#5c6864]">
+                        <td className="px-5 py-3.5 text-[#596661]">
                           {pat.doctorId ? (
-                            <div>
-                              <div className="font-medium text-[#161e1c]">
-                                {pat.doctorId.name}
+                            <Link
+                              href={`/doctors/${pat.doctorId._id}`}
+                              className="group flex items-center gap-2"
+                            >
+                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0d5248] text-[10px] font-semibold text-white">
+                                {pat.doctorId.name
+                                  .replace(/^Dr\.?\s*/i, '')
+                                  .slice(0, 2)
+                                  .toUpperCase()}
+                              </span>
+                              <div className="min-w-0">
+                                <div className="truncate text-[13px] font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
+                                  {pat.doctorId.name}
+                                </div>
+                                <div className="truncate text-[11px] text-[#86938e]">
+                                  {pat.doctorId.specialization}
+                                </div>
                               </div>
-                              <div className="text-xs text-[#87928e]">
-                                {pat.doctorId.specialization}
-                              </div>
-                            </div>
+                            </Link>
                           ) : (
                             'Unassigned'
                           )}
@@ -702,7 +753,27 @@ export default function PatientsPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Gender
+              </label>
+              <select
+                value={editForm.gender}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, gender: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              >
+                <option value="">Not specified</option>
+                {GENDERS.map((g) => (
+                  <option key={g} value={g}>
+                    {g}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div>
               <label className="mb-1 block text-sm font-medium text-[#161e1c]">
                 Blood Group

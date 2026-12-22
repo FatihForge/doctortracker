@@ -128,6 +128,7 @@ async function updatePatient(req, res, next) {
     patient.phone = validation.data.phone;
     patient.address = validation.data.address;
     patient.age = validation.data.age;
+    patient.gender = validation.data.gender;
     patient.bloodGroup = validation.data.bloodGroup;
     patient.email = validation.data.email;
     patient.photo = validation.data.photo;

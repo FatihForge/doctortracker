@@ -38,6 +38,12 @@ const patientSchema = new mongoose.Schema(
       min: [0, 'Age cannot be negative'],
       max: [150, 'Age cannot exceed 150'],
     },
+    gender: {
+      type: String,
+      trim: true,
+      enum: ['', 'Male', 'Female', 'Other'],
+      default: '',
+    },
     bloodGroup: {
       type: String,
       trim: true,

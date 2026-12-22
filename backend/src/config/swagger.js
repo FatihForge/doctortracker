@@ -80,6 +80,7 @@ const swaggerSpec = {
           phone: { type: 'string', example: '+8801711223344' },
           address: { type: 'string', example: '12 Lake Road, Dhaka' },
           age: { type: 'number', example: 42 },
+          gender: { type: 'string', enum: ['Male', 'Female', 'Other'], example: 'Male' },
           bloodGroup: { type: 'string', example: 'O+' },
           email: { type: 'string', format: 'email', example: 'karim@example.com' },
           photo: { type: 'string', example: 'http://localhost:5000/uploads/patient.jpg' },

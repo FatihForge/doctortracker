@@ -15,10 +15,12 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import DateRangeFilter from '@/components/DateRangeFilter';
 import ImageUpload from '@/components/ImageUpload';
 import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
+import { PHONE_PATTERN, sanitizePhoneInput } from '@/lib/inputHelpers';
 import {
   createDoctor,
   deleteDoctor,
@@ -290,37 +292,23 @@ export default function DoctorsPage() {
             </div>
           </div>
 
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:max-w-md">
-            <div>
-              <label
-                htmlFor="doc-start-date"
-                className="mb-1 block text-xs font-medium text-[#5c6864]"
-              >
-                From Date
-              </label>
-              <input
-                id="doc-start-date"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-1.5 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="doc-end-date"
-                className="mb-1 block text-xs font-medium text-[#5c6864]"
-              >
-                To Date
-              </label>
-              <input
-                id="doc-end-date"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-1.5 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
+          <div className="mt-3">
+            <DateRangeFilter
+              startDate={startDate}
+              endDate={endDate}
+              onApply={({ startDate: nextStart, endDate: nextEnd }) => {
+                setStartDate(nextStart);
+                setEndDate(nextEnd);
+                setPage(1);
+                fetchDoctors(1, {
+                  search,
+                  specialization,
+                  hospital,
+                  startDate: nextStart,
+                  endDate: nextEnd,
+                });
+              }}
+            />
           </div>
         </form>
 
@@ -611,13 +599,20 @@ export default function DoctorsPage() {
                 Phone <span className="text-red-500">*</span>
               </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
                 required
+                maxLength={16}
+                pattern={PHONE_PATTERN}
+                title="10 to 15 digits (optional leading +)"
                 value={doctorForm.phone}
                 onChange={(e) =>
-                  setDoctorForm({ ...doctorForm, phone: e.target.value })
+                  setDoctorForm({
+                    ...doctorForm,
+                    phone: sanitizePhoneInput(e.target.value),
+                  })
                 }
-                placeholder="+8801711000000"
+                placeholder="01711000000"
                 className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
               />
             </div>

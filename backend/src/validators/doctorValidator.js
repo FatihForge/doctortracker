@@ -1,4 +1,5 @@
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
 function validateCreateDoctor(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -22,8 +23,8 @@ function validateCreateDoctor(body) {
   if (hospital.length < 2 || hospital.length > 150) {
     errors.push('Hospital must be between 2 and 150 characters');
   }
-  if (phone.length < 6 || phone.length > 30) {
-    errors.push('Phone must be between 6 and 30 characters');
+  if (!PHONE_REGEX.test(phone)) {
+    errors.push('Phone number must contain 10 to 15 digits only');
   }
   if (!email || !EMAIL_REGEX.test(email)) {
     errors.push('Please provide a valid email address');

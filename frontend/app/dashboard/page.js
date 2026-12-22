@@ -15,7 +15,6 @@ import {
 } from 'recharts';
 import {
   ArrowUpRight,
-  Calendar,
   RefreshCw,
   Stethoscope,
   TrendingUp,
@@ -23,6 +22,7 @@ import {
   Users,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
+import DateRangeFilter from '@/components/DateRangeFilter';
 import { getErrorMessage } from '@/lib/api';
 import { getDashboardStats } from '@/services/dashboardService';
 
@@ -66,18 +66,13 @@ export default function DashboardPage() {
     };
   }, []);
 
-  function handleApplyDates(event) {
-    event.preventDefault();
+  function handleDateRangeApply({ startDate: nextStart, endDate: nextEnd }) {
+    setStartDate(nextStart);
+    setEndDate(nextEnd);
     const params = {};
-    if (startDate) params.startDate = startDate;
-    if (endDate) params.endDate = endDate;
+    if (nextStart) params.startDate = nextStart;
+    if (nextEnd) params.endDate = nextEnd;
     fetchStats(params);
-  }
-
-  function handleClearDates() {
-    setStartDate('');
-    setEndDate('');
-    fetchStats();
   }
 
   const totalDoctors = stats?.totalDoctors ?? 0;
@@ -113,64 +108,13 @@ export default function DashboardPage() {
     >
       <div className="space-y-6">
         {/* Date Filter Bar */}
-        <form
-          onSubmit={handleApplyDates}
-          className="flex flex-col gap-3 rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:flex-row sm:items-end"
-        >
-          <div className="flex items-center gap-2 text-sm font-medium text-[#161e1c] sm:pb-2">
-            <Calendar className="h-4 w-4 text-[#0e4d45]" />
-            <span>Date-based stats:</span>
-          </div>
-          <div className="grid flex-1 grid-cols-1 gap-3 sm:grid-cols-2 md:max-w-md">
-            <div>
-              <label
-                htmlFor="dash-start"
-                className="mb-1 block text-xs font-medium text-[#5c6864]"
-              >
-                Start Date
-              </label>
-              <input
-                id="dash-start"
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-            <div>
-              <label
-                htmlFor="dash-end"
-                className="mb-1 block text-xs font-medium text-[#5c6864]"
-              >
-                End Date
-              </label>
-              <input
-                id="dash-end"
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0a3b35]"
-            >
-              Apply
-            </button>
-            {(startDate || endDate) && (
-              <button
-                type="button"
-                onClick={handleClearDates}
-                className="rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#5c6864] transition hover:bg-[#f4f5f2]"
-              >
-                Clear
-              </button>
-            )}
-          </div>
-        </form>
+        <div className="rounded-2xl border border-[#e6e8e4] bg-white p-4">
+          <DateRangeFilter
+            startDate={startDate}
+            endDate={endDate}
+            onApply={handleDateRangeApply}
+          />
+        </div>
 
         {error && (
           <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">

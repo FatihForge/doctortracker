@@ -21,6 +21,11 @@ import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
 import {
+  getDateBounds,
+  PHONE_PATTERN,
+  sanitizePhoneInput,
+} from '@/lib/inputHelpers';
+import {
   addPatientToDoctor,
   deleteDoctor,
   deletePatientFromDoctor,
@@ -40,11 +45,13 @@ const INITIAL_PATIENT_FORM = {
   bloodGroup: '',
   email: '',
   photo: '',
+  visitDate: '',
 };
 
 function DoctorProfileContent() {
   const { id } = useParams();
   const router = useRouter();
+  const { todayStr, oneMonthAheadStr } = getDateBounds();
 
   const [doctor, setDoctor] = useState(null);
   const [loadingDoctor, setLoadingDoctor] = useState(true);
@@ -402,11 +409,18 @@ function DoctorProfileContent() {
                     className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
                   />
                   <input
-                    type="text"
+                    type="tel"
+                    inputMode="numeric"
                     required
+                    maxLength={16}
+                    pattern={PHONE_PATTERN}
+                    title="10 to 15 digits (optional leading +)"
                     value={patientForm.phone}
                     onChange={(e) =>
-                      setPatientForm({ ...patientForm, phone: e.target.value })
+                      setPatientForm({
+                        ...patientForm,
+                        phone: sanitizePhoneInput(e.target.value),
+                      })
                     }
                     placeholder="Mobile number *"
                     className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
@@ -460,8 +474,24 @@ function DoctorProfileContent() {
                       })
                     }
                     placeholder="Address *"
-                    className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white sm:col-span-2 lg:col-span-3"
+                    className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white sm:col-span-2"
                   />
+                  <div>
+                    <input
+                      type="date"
+                      min={todayStr}
+                      max={oneMonthAheadStr}
+                      value={patientForm.visitDate}
+                      onChange={(e) =>
+                        setPatientForm({
+                          ...patientForm,
+                          visitDate: e.target.value,
+                        })
+                      }
+                      title="Visit date (today up to 1 month ahead)"
+                      className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex justify-end">
@@ -640,11 +670,18 @@ function DoctorProfileContent() {
                 Phone <span className="text-red-500">*</span>
               </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
                 required
+                maxLength={16}
+                pattern={PHONE_PATTERN}
+                title="10 to 15 digits (optional leading +)"
                 value={editForm.phone}
                 onChange={(e) =>
-                  setEditForm({ ...editForm, phone: e.target.value })
+                  setEditForm({
+                    ...editForm,
+                    phone: sanitizePhoneInput(e.target.value),
+                  })
                 }
                 className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
               />

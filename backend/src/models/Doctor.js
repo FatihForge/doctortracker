@@ -27,8 +27,7 @@ const doctorSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Phone number is required'],
       trim: true,
-      minlength: [6, 'Phone number must be at least 6 characters'],
-      maxlength: [30, 'Phone number cannot exceed 30 characters'],
+      match: [/^\+?[0-9]{10,15}$/, 'Phone number must be 10 to 15 digits'],
     },
     email: {
       type: String,

@@ -1,7 +1,9 @@
 const mongoose = require('mongoose');
+const { parseStrictDate } = require('../utils/queryHelpers');
 
 const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const PHONE_REGEX = /^\+?[0-9]{10,15}$/;
 
 function validatePatientBaseFields(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
@@ -30,8 +32,8 @@ function validatePatientBaseFields(body) {
   if (condition.length < 2 || condition.length > 200) {
     errors.push('Condition must be between 2 and 200 characters');
   }
-  if (phone.length < 6 || phone.length > 30) {
-    errors.push('Mobile number must be between 6 and 30 characters');
+  if (!PHONE_REGEX.test(phone)) {
+    errors.push('Mobile number must contain 10 to 15 digits only');
   }
   if (address.length < 2 || address.length > 250) {
     errors.push('Address must be between 2 and 250 characters');
@@ -44,6 +46,26 @@ function validatePatientBaseFields(body) {
   }
   if (email && !EMAIL_REGEX.test(email)) {
     errors.push('Please provide a valid email address');
+  }
+
+  let visitDate;
+  if (body.visitDate !== undefined && body.visitDate !== null && body.visitDate !== '') {
+    const rawVisit = String(body.visitDate).slice(0, 10);
+    const parsedVisit = parseStrictDate(rawVisit);
+    if (!parsedVisit) {
+      errors.push('Invalid visitDate format (expected YYYY-MM-DD)');
+    } else {
+      const now = new Date();
+      const todayUtc = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      const maxAdvance = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate(), 23, 59, 59, 999));
+      if (parsedVisit < todayUtc) {
+        errors.push('Doctor visit date cannot be in the past');
+      } else if (parsedVisit > maxAdvance) {
+        errors.push('Doctor visit date cannot be more than 1 month ahead');
+      } else {
+        visitDate = parsedVisit;
+      }
+    }
   }
 
   if (errors.length > 0) {
@@ -61,6 +83,7 @@ function validatePatientBaseFields(body) {
       bloodGroup,
       email,
       photo,
+      ...(visitDate ? { visitDate } : {}),
     },
   };
 }

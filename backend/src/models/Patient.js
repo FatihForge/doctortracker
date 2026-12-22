@@ -23,8 +23,7 @@ const patientSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Mobile number is required'],
       trim: true,
-      minlength: [6, 'Mobile number must be at least 6 characters'],
-      maxlength: [30, 'Mobile number cannot exceed 30 characters'],
+      match: [/^\+?[0-9]{10,15}$/, 'Mobile number must be 10 to 15 digits'],
     },
     address: {
       type: String,
@@ -60,6 +59,10 @@ const patientSchema = new mongoose.Schema(
       type: String,
       trim: true,
       default: '',
+    },
+    visitDate: {
+      type: Date,
+      default: Date.now,
     },
     doctorId: {
       type: mongoose.Schema.Types.ObjectId,

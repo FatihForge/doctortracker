@@ -83,6 +83,7 @@ const swaggerSpec = {
           bloodGroup: { type: 'string', example: 'O+' },
           email: { type: 'string', format: 'email', example: 'karim@example.com' },
           photo: { type: 'string', example: 'http://localhost:5000/uploads/patient.jpg' },
+          visitDate: { type: 'string', format: 'date-time' },
           doctorId: {
             oneOf: [{ type: 'string' }, { $ref: '#/components/schemas/DoctorSummary' }],
           },

@@ -21,6 +21,11 @@ import ConfirmDialog from '@/components/ConfirmDialog';
 import ImageUpload from '@/components/ImageUpload';
 import Modal from '@/components/Modal';
 import { getErrorMessage } from '@/lib/api';
+import {
+  getDateBounds,
+  PHONE_PATTERN,
+  sanitizePhoneInput,
+} from '@/lib/inputHelpers';
 import { getDoctors } from '@/services/doctorService';
 import {
   deletePatient,
@@ -34,6 +39,7 @@ const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 function PatientProfileContent() {
   const { id } = useParams();
   const router = useRouter();
+  const { todayStr, oneMonthAheadStr } = getDateBounds();
 
   const [patient, setPatient] = useState(null);
   const [doctors, setDoctors] = useState([]);
@@ -107,6 +113,7 @@ function PatientProfileContent() {
       bloodGroup: patient.bloodGroup || '',
       email: patient.email || '',
       photo: patient.photo || '',
+      visitDate: patient.visitDate ? String(patient.visitDate).slice(0, 10) : '',
       doctorId: patient.doctorId?._id || patient.doctorId || '',
     });
     setEditError('');
@@ -454,11 +461,18 @@ function PatientProfileContent() {
                 Mobile Number <span className="text-red-500">*</span>
               </label>
               <input
-                type="text"
+                type="tel"
+                inputMode="numeric"
                 required
+                maxLength={16}
+                pattern={PHONE_PATTERN}
+                title="10 to 15 digits (optional leading +)"
                 value={editForm.phone}
                 onChange={(e) =>
-                  setEditForm({ ...editForm, phone: e.target.value })
+                  setEditForm({
+                    ...editForm,
+                    phone: sanitizePhoneInput(e.target.value),
+                  })
                 }
                 className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
               />
@@ -527,6 +541,22 @@ function PatientProfileContent() {
                 value={editForm.email}
                 onChange={(e) =>
                   setEditForm({ ...editForm, email: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Doctor Visit Date
+              </label>
+              <input
+                type="date"
+                min={todayStr}
+                max={oneMonthAheadStr}
+                value={editForm.visitDate || ''}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, visitDate: e.target.value })
                 }
                 className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
               />

@@ -131,6 +131,9 @@ async function updatePatient(req, res, next) {
     patient.bloodGroup = validation.data.bloodGroup;
     patient.email = validation.data.email;
     patient.photo = validation.data.photo;
+    if (validation.data.visitDate) {
+      patient.visitDate = validation.data.visitDate;
+    }
     await patient.save();
     await patient.populate('doctorId', 'name specialization hospital');
 

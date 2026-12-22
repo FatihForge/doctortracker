@@ -38,6 +38,16 @@ body {
   background: linear-gradient(120deg, #d4f26b 0%, #c8ecc2 45%, #b2dfd8 100%);
 }
 
+.login-card-bg {
+  background: linear-gradient(120deg, #d4f26b 0%, #c8ecc2 45%, #b2dfd8 100%);
+}
+
+@media (min-width: 800px) {
+  .login-card-bg {
+    background: #ffffff;
+  }
+}
+
 .medicore-card {
   background: #ffffff;
   border: 1px solid #cfd7d1;

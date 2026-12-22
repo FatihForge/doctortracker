@@ -55,7 +55,7 @@ export default function LoginPage() {
 
   if (checkingSession) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#f4f5f1]">
+      <div className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-4">
         <div className="medicore-card flex items-center gap-3 rounded-2xl px-5 py-3.5">
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-[#0d5248] border-t-transparent" />
           <span className="text-sm font-medium text-[#33443e]">
@@ -67,10 +67,10 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-3 sm:p-6">
-      <div className="animate-panel grid w-full max-w-[920px] overflow-hidden rounded-[20px] border border-[#e5e8e2] bg-white shadow-[0_8px_30px_rgba(20,28,25,0.06)] sm:rounded-[24px] lg:grid-cols-12">
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-4 sm:p-6">
+      <div className="login-card-bg animate-panel grid w-full max-w-[440px] overflow-hidden rounded-[20px] border border-[#c7dbd0] shadow-[0_12px_32px_rgba(15,23,21,0.1)] sm:rounded-[24px] min-[800px]:max-w-[920px] min-[800px]:grid-cols-12 min-[800px]:border-[#e5e8e2] min-[800px]:shadow-[0_8px_30px_rgba(20,28,25,0.06)]">
         {/* Left brand panel matching MediCore lime-mint aesthetic */}
-        <section className="medicore-insight hidden flex-col justify-between p-9 lg:col-span-5 lg:flex">
+        <section className="medicore-insight hidden flex-col justify-between gap-6 p-7 min-[800px]:col-span-5 min-[800px]:flex lg:p-9">
           <div className="flex items-center gap-2.5">
             <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
             <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
@@ -83,22 +83,22 @@ export default function LoginPage() {
               <span className="h-1.5 w-1.5 rounded-full bg-[#0d5248]" />
               Administrator Portal
             </span>
-            <h2 className="text-[28px] font-semibold leading-tight tracking-tight text-[#141c19]">
-              Calm, clear oversight for doctors and patients.
+            <h2 className="text-[23px] font-semibold leading-tight tracking-tight text-[#141c19] lg:text-[28px]">
+              Manage doctors and patients in one place.
             </h2>
-            <p className="text-[13.5px] leading-relaxed text-[#354b44]">
-              Manage practitioner rosters, patient assignments, visit dates, and live caseload analytics from one workspace.
+            <p className="text-[13px] leading-relaxed text-[#354b44] lg:text-[13.5px]">
+              Keep doctor information, patient assignments, visit dates, and caseload summaries organized in one simple workspace.
             </p>
           </div>
 
-          <p className="text-[12px] font-medium text-[#354b44]/80">
+          <p className="text-[12px] font-medium text-[#354b44]/85">
             Authorized administrators only
           </p>
         </section>
 
         {/* Right sign-in form */}
-        <section className="flex flex-col justify-center p-5 sm:p-10 lg:col-span-7">
-          <div className="mb-7 flex items-center gap-2.5 lg:hidden">
+        <section className="flex flex-col justify-center p-6 sm:p-8 min-[800px]:col-span-7 lg:p-10">
+          <div className="mb-7 flex items-center gap-2.5 min-[800px]:hidden">
             <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
             <span className="text-[17px] font-bold tracking-tight text-[#141c19]">
               Doctor Tracker
@@ -108,7 +108,7 @@ export default function LoginPage() {
           <h1 className="text-[24px] font-semibold tracking-tight text-[#141c19]">
             Sign in
           </h1>
-          <p className="mt-1 text-[13.5px] text-[#4b5c55]">
+          <p className="mt-1 text-[13.5px] text-[#33443e] min-[800px]:text-[#4b5c55]">
             Enter your administrator credentials to continue.
           </p>
 
@@ -139,7 +139,7 @@ export default function LoginPage() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="admin@doctortracker.local"
-                  className="h-11 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-10 pr-3.5 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white"
+                  className="h-11 w-full rounded-xl border border-[#09473e]/15 bg-white/90 pl-10 pr-3.5 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white min-[800px]:border-[#e5e8e2] min-[800px]:bg-[#f8f9f6]"
                 />
               </div>
             </div>
@@ -161,7 +161,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
-                  className="h-11 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-10 pr-11 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white"
+                  className="h-11 w-full rounded-xl border border-[#09473e]/15 bg-white/90 pl-10 pr-11 text-[14px] text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white min-[800px]:border-[#e5e8e2] min-[800px]:bg-[#f8f9f6]"
                 />
                 <button
                   type="button"

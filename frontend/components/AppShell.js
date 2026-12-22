@@ -387,15 +387,6 @@ export default function AppShell({
               >
                 <Menu className="h-[18px] w-[18px]" />
               </button>
-              {/* Static Brand Logo on mobile header */}
-              <Link
-                href="/dashboard"
-                className="flex shrink-0 items-center lg:hidden"
-                aria-label="Doctor Tracker home"
-              >
-                <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
-              </Link>
-
               {/* Dynamic page header text on desktop */}
               <div className="hidden min-w-0 lg:block">
                 <p className="truncate text-[11px] font-medium leading-tight text-[#4b5c55]">

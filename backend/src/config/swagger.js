@@ -43,6 +43,7 @@ const swaggerSpec = {
           _id: { type: 'string', example: '6767a1b2c3d4e5f607080901' },
           name: { type: 'string', example: 'Admin' },
           email: { type: 'string', format: 'email', example: 'admin@doctortracker.local' },
+          profilePhoto: { type: 'string', example: 'https://example.com/avatar.png' },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },
@@ -56,6 +57,7 @@ const swaggerSpec = {
           hospital: { type: 'string', example: 'City General Hospital' },
           phone: { type: 'string', example: '+8801711000000' },
           email: { type: 'string', format: 'email', example: 'ayesha.rahman@hospital.com' },
+          photo: { type: 'string', example: 'http://localhost:5000/uploads/doctor.jpg' },
           createdAt: { type: 'string', format: 'date-time' },
           updatedAt: { type: 'string', format: 'date-time' },
         },
@@ -75,6 +77,12 @@ const swaggerSpec = {
           _id: { type: 'string', example: '6767a1b2c3d4e5f607080920' },
           name: { type: 'string', example: 'Karim Uddin' },
           condition: { type: 'string', example: 'Hypertension' },
+          phone: { type: 'string', example: '+8801711223344' },
+          address: { type: 'string', example: '12 Lake Road, Dhaka' },
+          age: { type: 'number', example: 42 },
+          bloodGroup: { type: 'string', example: 'O+' },
+          email: { type: 'string', format: 'email', example: 'karim@example.com' },
+          photo: { type: 'string', example: 'http://localhost:5000/uploads/patient.jpg' },
           doctorId: {
             oneOf: [{ type: 'string' }, { $ref: '#/components/schemas/DoctorSummary' }],
           },
@@ -249,6 +257,75 @@ const swaggerSpec = {
         },
       },
     },
+    '/api/auth/profile': {
+      put: {
+        tags: ['Authentication'],
+        summary: 'Update authenticated admin profile (name, email, profilePhoto)',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'email'],
+                properties: {
+                  name: { type: 'string', example: 'Dr. Admin' },
+                  email: { type: 'string', format: 'email', example: 'admin@doctortracker.local' },
+                  profilePhoto: { type: 'string', example: 'https://example.com/avatar.png' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Profile updated successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: { type: 'string', example: 'Profile updated successfully' },
+                    admin: { $ref: '#/components/schemas/Admin' },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } } },
+          401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          409: { description: 'Duplicate email', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
+    },
+    '/api/auth/password': {
+      put: {
+        tags: ['Authentication'],
+        summary: 'Change authenticated admin password',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['currentPassword', 'newPassword'],
+                properties: {
+                  currentPassword: { type: 'string', example: 'ChangeMe123!' },
+                  newPassword: { type: 'string', example: 'NewStrongPass123!' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: { description: 'Password updated successfully', content: { 'application/json': { example: { message: 'Password updated successfully' } } } },
+          400: { description: 'Validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ValidationErrorResponse' } } } },
+          401: { description: 'Unauthorized or incorrect current password', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
+    },
     '/api/doctors': {
       post: {
         tags: ['Doctors'],
@@ -345,6 +422,50 @@ const swaggerSpec = {
           404: { description: 'Doctor not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
         },
       },
+      put: {
+        tags: ['Doctors'],
+        summary: 'Update doctor details',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        parameters: [{ name: 'id', in: 'path', required: true, schema: { type: 'string' } }],
+        requestBody: {
+          required: true,
+          content: {
+            'application/json': {
+              schema: {
+                type: 'object',
+                required: ['name', 'specialization', 'hospital', 'phone', 'email'],
+                properties: {
+                  name: { type: 'string', example: 'Dr. Ayesha Rahman' },
+                  specialization: { type: 'string', example: 'Cardiology' },
+                  hospital: { type: 'string', example: 'City General Hospital' },
+                  phone: { type: 'string', example: '+8801711000000' },
+                  email: { type: 'string', format: 'email', example: 'ayesha.rahman@hospital.com' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          200: {
+            description: 'Doctor updated successfully',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    message: { type: 'string', example: 'Doctor updated successfully' },
+                    doctor: { $ref: '#/components/schemas/Doctor' },
+                  },
+                },
+              },
+            },
+          },
+          400: { description: 'Invalid doctor ID or validation failed', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          404: { description: 'Doctor not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          409: { description: 'Duplicate doctor email', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
       delete: {
         tags: ['Doctors'],
         summary: 'Delete a doctor (blocked if patients are assigned)',
@@ -400,10 +521,15 @@ const swaggerSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['name', 'condition'],
+                required: ['name', 'condition', 'phone', 'address', 'age'],
                 properties: {
                   name: { type: 'string', example: 'Karim Uddin' },
                   condition: { type: 'string', example: 'Hypertension' },
+                  phone: { type: 'string', example: '+8801711223344' },
+                  address: { type: 'string', example: '12 Lake Road, Dhaka' },
+                  age: { type: 'number', example: 42 },
+                  bloodGroup: { type: 'string', example: 'O+' },
+                  email: { type: 'string', format: 'email', example: 'karim@example.com' },
                 },
               },
             },
@@ -482,6 +608,25 @@ const swaggerSpec = {
       },
     },
     '/api/patients/{patientId}': {
+      get: {
+        tags: ['Patients'],
+        summary: 'Get patient details by ID',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        parameters: [{ name: 'patientId', in: 'path', required: true, schema: { type: 'string' } }],
+        responses: {
+          200: {
+            description: 'Patient details',
+            content: {
+              'application/json': {
+                schema: { type: 'object', properties: { patient: { $ref: '#/components/schemas/Patient' } } },
+              },
+            },
+          },
+          400: { description: 'Invalid patient ID', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          404: { description: 'Patient not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
       put: {
         tags: ['Patients'],
         summary: 'Edit patient information',
@@ -493,10 +638,15 @@ const swaggerSpec = {
             'application/json': {
               schema: {
                 type: 'object',
-                required: ['name', 'condition'],
+                required: ['name', 'condition', 'phone', 'address', 'age'],
                 properties: {
                   name: { type: 'string', example: 'Karim Uddin' },
                   condition: { type: 'string', example: 'Controlled Hypertension' },
+                  phone: { type: 'string', example: '+8801711223344' },
+                  address: { type: 'string', example: '12 Lake Road, Dhaka' },
+                  age: { type: 'number', example: 42 },
+                  bloodGroup: { type: 'string', example: 'O+' },
+                  email: { type: 'string', format: 'email', example: 'karim@example.com' },
                   doctorId: { type: 'string', description: 'Optional doctor ID; preserves existing doctor if omitted' },
                 },
               },
@@ -574,6 +724,32 @@ const swaggerSpec = {
           400: { description: 'Invalid patient or doctor ID', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
           404: { description: 'Patient or target doctor not found', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
+    },
+    '/api/upload': {
+      post: {
+        tags: ['Health'],
+        summary: 'Upload an image file (max 2MB)',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        requestBody: {
+          required: true,
+          content: {
+            'multipart/form-data': {
+              schema: {
+                type: 'object',
+                required: ['image'],
+                properties: {
+                  image: { type: 'string', format: 'binary' },
+                },
+              },
+            },
+          },
+        },
+        responses: {
+          201: { description: 'Image uploaded', content: { 'application/json': { example: { url: 'http://localhost:5000/uploads/17348-image.jpg' } } } },
+          400: { description: 'Invalid file or file too large', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+          401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
         },
       },
     },

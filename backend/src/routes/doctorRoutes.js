@@ -4,6 +4,7 @@ const {
   createDoctor,
   getDoctors,
   getDoctorById,
+  updateDoctor,
   deleteDoctor,
   getDoctorPatients,
   addPatientToDoctor,
@@ -17,6 +18,7 @@ router.use(requireAuth);
 router.post('/', createDoctor);
 router.get('/', getDoctors);
 router.get('/:id', getDoctorById);
+router.put('/:id', updateDoctor);
 router.delete('/:id', deleteDoctor);
 router.get('/:id/patients', getDoctorPatients);
 router.post('/:id/patients', addPatientToDoctor);

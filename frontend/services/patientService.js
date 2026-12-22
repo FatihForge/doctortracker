@@ -5,6 +5,11 @@ export async function getPatients(params = {}) {
   return data;
 }
 
+export async function getPatientById(patientId) {
+  const { data } = await api.get(`/patients/${patientId}`);
+  return data;
+}
+
 export async function updatePatient(patientId, payload) {
   const { data } = await api.put(`/patients/${patientId}`, payload);
   return data;

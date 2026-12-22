@@ -38,6 +38,11 @@ const doctorSchema = new mongoose.Schema(
       trim: true,
       match: [/^[^\s@]+@[^\s@]+\.[^\s@]+$/, 'Please provide a valid email address'],
     },
+    photo: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   {
     timestamps: true,

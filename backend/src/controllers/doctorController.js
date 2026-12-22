@@ -1,10 +1,8 @@
 const mongoose = require('mongoose');
 const Doctor = require('../models/Doctor');
 const Patient = require('../models/Patient');
-const {
-  validateCreateDoctor,
-  validateCreatePatient,
-} = require('../validators/doctorValidator');
+const { validateCreateDoctor } = require('../validators/doctorValidator');
+const { validateCreatePatient } = require('../validators/patientValidator');
 const {
   escapeRegex,
   parsePagination,
@@ -108,6 +106,44 @@ async function getDoctorById(req, res, next) {
 
     return res.status(200).json({ doctor });
   } catch (error) {
+    return next(error);
+  }
+}
+
+async function updateDoctor(req, res, next) {
+  try {
+    const { id } = req.params;
+    if (!mongoose.isValidObjectId(id)) {
+      return res.status(400).json({ message: 'Invalid doctor ID' });
+    }
+
+    const validation = validateCreateDoctor(req.body);
+    if (!validation.valid) {
+      return res.status(400).json({
+        message: 'Validation failed',
+        errors: validation.errors,
+      });
+    }
+
+    const doctor = await Doctor.findByIdAndUpdate(id, validation.data, {
+      returnDocument: 'after',
+      runValidators: true,
+    }).select('-__v');
+
+    if (!doctor) {
+      return res.status(404).json({ message: 'Doctor not found' });
+    }
+
+    return res.status(200).json({
+      message: 'Doctor updated successfully',
+      doctor,
+    });
+  } catch (error) {
+    if (error.code === 11000) {
+      return res.status(409).json({
+        message: 'A doctor with this email already exists',
+      });
+    }
     return next(error);
   }
 }
@@ -242,6 +278,7 @@ module.exports = {
   createDoctor,
   getDoctors,
   getDoctorById,
+  updateDoctor,
   deleteDoctor,
   getDoctorPatients,
   addPatientToDoctor,

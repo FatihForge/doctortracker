@@ -25,7 +25,12 @@ async function getPatients(req, res, next) {
 
     if (typeof search === 'string' && search.trim()) {
       const regex = new RegExp(escapeRegex(search.trim()), 'i');
-      query.$or = [{ name: regex }, { condition: regex }];
+      query.$or = [
+        { name: regex },
+        { condition: regex },
+        { phone: regex },
+        { email: regex },
+      ];
     }
 
     if (typeof condition === 'string' && condition.trim()) {
@@ -68,6 +73,28 @@ async function getPatients(req, res, next) {
   }
 }
 
+async function getPatientById(req, res, next) {
+  try {
+    const { patientId } = req.params;
+    if (!mongoose.isValidObjectId(patientId)) {
+      return res.status(400).json({ message: 'Invalid patient ID' });
+    }
+
+    const patient = await Patient.findById(patientId)
+      .populate('doctorId', 'name specialization hospital phone email photo')
+      .select('-__v')
+      .lean();
+
+    if (!patient) {
+      return res.status(404).json({ message: 'Patient not found' });
+    }
+
+    return res.status(200).json({ patient });
+  } catch (error) {
+    return next(error);
+  }
+}
+
 async function updatePatient(req, res, next) {
   try {
     const { patientId } = req.params;
@@ -98,6 +125,12 @@ async function updatePatient(req, res, next) {
 
     patient.name = validation.data.name;
     patient.condition = validation.data.condition;
+    patient.phone = validation.data.phone;
+    patient.address = validation.data.address;
+    patient.age = validation.data.age;
+    patient.bloodGroup = validation.data.bloodGroup;
+    patient.email = validation.data.email;
+    patient.photo = validation.data.photo;
     await patient.save();
     await patient.populate('doctorId', 'name specialization hospital');
 
@@ -172,6 +205,7 @@ async function reassignPatientDoctor(req, res, next) {
 
 module.exports = {
   getPatients,
+  getPatientById,
   updatePatient,
   deletePatient,
   reassignPatientDoctor,

@@ -38,5 +38,5 @@ export function useAuth({ redirectIfUnauthenticated = true } = {}) {
     };
   }, [redirectIfUnauthenticated, router]);
 
-  return { admin, loading };
+  return { admin, setAdmin, loading };
 }

@@ -1,30 +1,29 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
+import Link from 'next/link';
 import {
   Building2,
   Eye,
   Mail,
+  Pencil,
   Phone,
   Plus,
   Search,
   Stethoscope,
   Trash2,
-  UserPlus,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import ConfirmDialog from '@/components/ConfirmDialog';
+import ImageUpload from '@/components/ImageUpload';
 import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
 import {
-  addPatientToDoctor,
   createDoctor,
   deleteDoctor,
-  deletePatientFromDoctor,
-  getDoctorById,
-  getDoctorPatients,
   getDoctors,
+  updateDoctor,
 } from '@/services/doctorService';
 
 const INITIAL_DOCTOR_FORM = {
@@ -33,6 +32,7 @@ const INITIAL_DOCTOR_FORM = {
   hospital: '',
   phone: '',
   email: '',
+  photo: '',
 };
 
 export default function DoctorsPage() {
@@ -50,32 +50,17 @@ export default function DoctorsPage() {
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
 
-  // Create Doctor Modal
-  const [createOpen, setCreateOpen] = useState(false);
+  // Create / Edit Doctor Modal
+  const [doctorModalOpen, setDoctorModalOpen] = useState(false);
+  const [editingDoctorId, setEditingDoctorId] = useState(null);
   const [doctorForm, setDoctorForm] = useState(INITIAL_DOCTOR_FORM);
-  const [creatingDoctor, setCreatingDoctor] = useState(false);
-  const [createError, setCreateError] = useState('');
-
-  // Doctor Details & Patients Modal
-  const [selectedDoctor, setSelectedDoctor] = useState(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-  const [doctorPatients, setDoctorPatients] = useState([]);
-  const [patientsPagination, setPatientsPagination] = useState(null);
-  const [patientsPage, setPatientsPage] = useState(1);
-  const [loadingPatients, setLoadingPatients] = useState(false);
-  const [patientForm, setPatientForm] = useState({ name: '', condition: '' });
-  const [addingPatient, setAddingPatient] = useState(false);
-  const [patientError, setPatientError] = useState('');
+  const [savingDoctor, setSavingDoctor] = useState(false);
+  const [doctorFormError, setDoctorFormError] = useState('');
 
   // Delete Doctor Confirm
   const [doctorToDelete, setDoctorToDelete] = useState(null);
   const [deletingDoctor, setDeletingDoctor] = useState(false);
   const [deleteDoctorError, setDeleteDoctorError] = useState('');
-
-  // Delete Patient from Doctor Confirm
-  const [patientToDelete, setPatientToDelete] = useState(null);
-  const [deletingPatient, setDeletingPatient] = useState(false);
-  const [deletePatientError, setDeletePatientError] = useState('');
 
   const fetchDoctors = useCallback(async (targetPage = 1, filters = {}) => {
     setLoading(true);
@@ -148,85 +133,59 @@ export default function DoctorsPage() {
     fetchDoctors(1, {});
   }
 
-  async function handleCreateDoctor(event) {
+  function openCreateDoctorModal() {
+    setEditingDoctorId(null);
+    setDoctorForm(INITIAL_DOCTOR_FORM);
+    setDoctorFormError('');
+    setDoctorModalOpen(true);
+  }
+
+  function openEditDoctorModal(doctor) {
+    setEditingDoctorId(doctor._id);
+    setDoctorForm({
+      name: doctor.name || '',
+      specialization: doctor.specialization || '',
+      hospital: doctor.hospital || '',
+      phone: doctor.phone || '',
+      email: doctor.email || '',
+      photo: doctor.photo || '',
+    });
+    setDoctorFormError('');
+    setDoctorModalOpen(true);
+  }
+
+  async function handleSaveDoctor(event) {
     event.preventDefault();
-    setCreateError('');
-    setCreatingDoctor(true);
+    setDoctorFormError('');
+    setSavingDoctor(true);
     try {
-      await createDoctor(doctorForm);
-      setCreateOpen(false);
+      if (editingDoctorId) {
+        await updateDoctor(editingDoctorId, doctorForm);
+        setSuccessMsg('Doctor updated successfully.');
+      } else {
+        await createDoctor(doctorForm);
+        setSuccessMsg('Doctor created successfully.');
+        setPage(1);
+      }
+      setDoctorModalOpen(false);
       setDoctorForm(INITIAL_DOCTOR_FORM);
-      setSuccessMsg('Doctor created successfully.');
-      setPage(1);
-      fetchDoctors(1, { search, specialization, hospital, startDate, endDate });
-    } catch (err) {
-      setCreateError(getErrorMessage(err, 'Failed to create doctor'));
-    } finally {
-      setCreatingDoctor(false);
-    }
-  }
-
-  const loadDoctorPatients = useCallback(async (doctorId, targetPage = 1) => {
-    setLoadingPatients(true);
-    setPatientError('');
-    try {
-      const data = await getDoctorPatients(doctorId, {
-        page: targetPage,
-        limit: 5,
+      setEditingDoctorId(null);
+      fetchDoctors(editingDoctorId ? page : 1, {
+        search,
+        specialization,
+        hospital,
+        startDate,
+        endDate,
       });
-      setDoctorPatients(data.patients || []);
-      setPatientsPagination(data.pagination || null);
     } catch (err) {
-      setPatientError(getErrorMessage(err, 'Failed to load patients'));
+      setDoctorFormError(
+        getErrorMessage(
+          err,
+          editingDoctorId ? 'Failed to update doctor' : 'Failed to create doctor'
+        )
+      );
     } finally {
-      setLoadingPatients(false);
-    }
-  }, []);
-
-  async function openDoctorDetails(doctor) {
-    setSelectedDoctor(doctor);
-    setDetailsOpen(true);
-    setPatientsPage(1);
-    setPatientForm({ name: '', condition: '' });
-    setPatientError('');
-    try {
-      const fresh = await getDoctorById(doctor._id);
-      if (fresh?.doctor) setSelectedDoctor(fresh.doctor);
-    } catch {
-      // Keep row data if detail refresh fails
-    }
-    loadDoctorPatients(doctor._id, 1);
-  }
-
-  async function handleAddPatient(event) {
-    event.preventDefault();
-    if (!selectedDoctor) return;
-    setPatientError('');
-    setAddingPatient(true);
-    try {
-      await addPatientToDoctor(selectedDoctor._id, patientForm);
-      setPatientForm({ name: '', condition: '' });
-      setPatientsPage(1);
-      await loadDoctorPatients(selectedDoctor._id, 1);
-    } catch (err) {
-      setPatientError(getErrorMessage(err, 'Failed to add patient'));
-    } finally {
-      setAddingPatient(false);
-    }
-  }
-
-  async function handleConfirmDeletePatient() {
-    if (!selectedDoctor || !patientToDelete) return;
-    setDeletingPatient(true);
-    setDeletePatientError('');
-    try {
-      await deletePatientFromDoctor(selectedDoctor._id, patientToDelete._id);
-      setPatientToDelete(null);
-      await loadDoctorPatients(selectedDoctor._id, patientsPage);
-    } catch (err) {
-      setDeletePatientError(getErrorMessage(err, 'Failed to delete patient'));
-    } finally {
-      setDeletingPatient(false);
+      setSavingDoctor(false);
     }
   }
 
@@ -255,15 +214,11 @@ export default function DoctorsPage() {
   return (
     <AppShell
       title="Doctors"
-      subtitle="Manage practitioners and their assigned patients"
+      subtitle="Manage practitioners and open full profiles"
       actions={
         <button
           type="button"
-          onClick={() => {
-            setCreateError('');
-            setDoctorForm(INITIAL_DOCTOR_FORM);
-            setCreateOpen(true);
-          }}
+          onClick={openCreateDoctorModal}
           className="inline-flex items-center gap-2 rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35]"
         >
           <Plus className="h-4 w-4" />
@@ -409,8 +364,27 @@ export default function DoctorsPage() {
                   <tbody className="divide-y divide-[#e6e8e4]">
                     {doctors.map((doc) => (
                       <tr key={doc._id} className="hover:bg-[#f7f8f6]/70">
-                        <td className="px-5 py-4 font-medium text-[#161e1c]">
-                          {doc.name}
+                        <td className="px-5 py-4">
+                          <Link
+                            href={`/doctors/${doc._id}`}
+                            className="group flex items-center gap-3"
+                          >
+                            {doc.photo ? (
+                              // eslint-disable-next-line @next/next/no-img-element
+                              <img
+                                src={doc.photo}
+                                alt={doc.name}
+                                className="h-9 w-9 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                              />
+                            ) : (
+                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
+                                {doc.name.slice(0, 2).toUpperCase()}
+                              </div>
+                            )}
+                            <span className="font-medium text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline">
+                              {doc.name}
+                            </span>
+                          </Link>
                         </td>
                         <td className="px-5 py-4">
                           <span className="inline-flex rounded-full bg-[#e8f4f0] px-2.5 py-0.5 text-xs font-medium text-[#0e4d45]">
@@ -428,14 +402,21 @@ export default function DoctorsPage() {
                           {new Date(doc.createdAt).toLocaleDateString()}
                         </td>
                         <td className="px-5 py-4 text-right">
-                          <div className="inline-flex items-center gap-2">
-                            <button
-                              type="button"
-                              onClick={() => openDoctorDetails(doc)}
+                          <div className="inline-flex items-center gap-1.5">
+                            <Link
+                              href={`/doctors/${doc._id}`}
                               className="inline-flex items-center gap-1.5 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
                             >
                               <Eye className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              Patients
+                              View
+                            </Link>
+                            <button
+                              type="button"
+                              onClick={() => openEditDoctorModal(doc)}
+                              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
+                            >
+                              <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
+                              Edit
                             </button>
                             <button
                               type="button"
@@ -461,14 +442,31 @@ export default function DoctorsPage() {
                 {doctors.map((doc) => (
                   <div key={doc._id} className="space-y-2.5 p-4">
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <p className="font-semibold text-[#161e1c]">
-                          {doc.name}
-                        </p>
-                        <span className="mt-1 inline-flex rounded-full bg-[#e8f4f0] px-2.5 py-0.5 text-xs font-medium text-[#0e4d45]">
-                          {doc.specialization}
-                        </span>
-                      </div>
+                      <Link
+                        href={`/doctors/${doc._id}`}
+                        className="flex items-center gap-3"
+                      >
+                        {doc.photo ? (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img
+                            src={doc.photo}
+                            alt={doc.name}
+                            className="h-10 w-10 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
+                            {doc.name.slice(0, 2).toUpperCase()}
+                          </div>
+                        )}
+                        <div>
+                          <p className="font-semibold text-[#161e1c]">
+                            {doc.name}
+                          </p>
+                          <span className="mt-0.5 inline-flex rounded-full bg-[#e8f4f0] px-2.5 py-0.5 text-xs font-medium text-[#0e4d45]">
+                            {doc.specialization}
+                          </span>
+                        </div>
+                      </Link>
                       <span className="text-xs text-[#87928e]">
                         {new Date(doc.createdAt).toLocaleDateString()}
                       </span>
@@ -490,13 +488,20 @@ export default function DoctorsPage() {
                     </div>
 
                     <div className="flex gap-2 pt-1">
-                      <button
-                        type="button"
-                        onClick={() => openDoctorDetails(doc)}
+                      <Link
+                        href={`/doctors/${doc._id}`}
                         className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
                       >
                         <Eye className="h-3.5 w-3.5 text-[#0e4d45]" />
-                        View Patients
+                        Profile
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openEditDoctorModal(doc)}
+                        className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
+                      >
+                        <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
+                        Edit
                       </button>
                       <button
                         type="button"
@@ -522,19 +527,32 @@ export default function DoctorsPage() {
         </div>
       </div>
 
-      {/* Create Doctor Modal */}
+      {/* Create / Edit Doctor Modal */}
       <Modal
-        open={createOpen}
-        onClose={() => setCreateOpen(false)}
-        title="Add New Doctor"
-        subtitle="Register a practitioner in Doctor Tracker"
+        open={doctorModalOpen}
+        onClose={() => setDoctorModalOpen(false)}
+        title={editingDoctorId ? 'Edit Doctor' : 'Add New Doctor'}
+        subtitle={
+          editingDoctorId
+            ? 'Update practitioner details'
+            : 'Register a practitioner in Doctor Tracker'
+        }
       >
-        <form onSubmit={handleCreateDoctor} className="space-y-4">
-          {createError && (
+        <form onSubmit={handleSaveDoctor} className="space-y-4">
+          {doctorFormError && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-              {createError}
+              {doctorFormError}
             </div>
           )}
+
+          <ImageUpload
+            value={doctorForm.photo}
+            onChange={(url) =>
+              setDoctorForm((prev) => ({ ...prev, photo: url }))
+            }
+            fallbackText={doctorForm.name || 'DR'}
+            label="Doctor Photo (optional)"
+          />
 
           <div>
             <label className="mb-1 block text-sm font-medium text-[#161e1c]">
@@ -587,9 +605,7 @@ export default function DoctorsPage() {
                 className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
               />
             </div>
-          </div>
 
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-sm font-medium text-[#161e1c]">
                 Phone <span className="text-red-500">*</span>
@@ -626,153 +642,26 @@ export default function DoctorsPage() {
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
             <button
               type="button"
-              onClick={() => setCreateOpen(false)}
+              onClick={() => setDoctorModalOpen(false)}
               className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
             >
               Cancel
             </button>
             <button
               type="submit"
-              disabled={creatingDoctor}
+              disabled={savingDoctor}
               className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
             >
-              {creatingDoctor ? 'Saving...' : 'Create Doctor'}
+              {savingDoctor
+                ? 'Saving...'
+                : editingDoctorId
+                  ? 'Save Changes'
+                  : 'Create Doctor'}
             </button>
           </div>
         </form>
       </Modal>
 
-      {/* Doctor Details & Patients Modal */}
-      <Modal
-        open={detailsOpen}
-        onClose={() => setDetailsOpen(false)}
-        title={selectedDoctor ? selectedDoctor.name : 'Doctor Details'}
-        subtitle={
-          selectedDoctor
-            ? `${selectedDoctor.specialization} • ${selectedDoctor.hospital}`
-            : ''
-        }
-        maxWidth="max-w-2xl"
-      >
-        {selectedDoctor && (
-          <div className="space-y-5">
-            <div className="grid grid-cols-1 gap-2 rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] p-3.5 text-xs text-[#5c6864] sm:grid-cols-2">
-              <p className="flex items-center gap-2">
-                <Phone className="h-3.5 w-3.5 text-[#0e4d45]" />
-                {selectedDoctor.phone}
-              </p>
-              <p className="flex items-center gap-2">
-                <Mail className="h-3.5 w-3.5 text-[#0e4d45]" />
-                {selectedDoctor.email}
-              </p>
-            </div>
-
-            {/* Add Patient Under Doctor Form */}
-            <form
-              onSubmit={handleAddPatient}
-              className="rounded-xl border border-[#e6e8e4] p-4"
-            >
-              <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-[#161e1c]">
-                <UserPlus className="h-4 w-4 text-[#0e4d45]" />
-                Add Patient Under {selectedDoctor.name}
-              </h3>
-
-              {patientError && (
-                <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
-                  {patientError}
-                </div>
-              )}
-
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-                <input
-                  type="text"
-                  required
-                  value={patientForm.name}
-                  onChange={(e) =>
-                    setPatientForm({ ...patientForm, name: e.target.value })
-                  }
-                  placeholder="Patient name *"
-                  className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-                />
-                <input
-                  type="text"
-                  required
-                  value={patientForm.condition}
-                  onChange={(e) =>
-                    setPatientForm({
-                      ...patientForm,
-                      condition: e.target.value,
-                    })
-                  }
-                  placeholder="Condition *"
-                  className="rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-                />
-                <button
-                  type="submit"
-                  disabled={addingPatient}
-                  className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60"
-                >
-                  {addingPatient ? 'Adding...' : 'Add Patient'}
-                </button>
-              </div>
-            </form>
-
-            {/* Doctor's Patients List */}
-            <div className="overflow-hidden rounded-xl border border-[#e6e8e4]">
-              <div className="border-b border-[#e6e8e4] bg-[#f7f8f6] px-4 py-2.5 text-xs font-semibold text-[#5c6864] uppercase">
-                Assigned Patients
-              </div>
-
-              {loadingPatients ? (
-                <div className="p-6 text-center text-sm text-[#5c6864]">
-                  Loading patients...
-                </div>
-              ) : doctorPatients.length === 0 ? (
-                <div className="p-6 text-center text-sm text-[#5c6864]">
-                  No patients assigned to this doctor yet.
-                </div>
-              ) : (
-                <div className="divide-y divide-[#e6e8e4]">
-                  {doctorPatients.map((pat) => (
-                    <div
-                      key={pat._id}
-                      className="flex items-center justify-between gap-3 px-4 py-3 text-sm"
-                    >
-                      <div>
-                        <p className="font-medium text-[#161e1c]">{pat.name}</p>
-                        <p className="text-xs text-[#5c6864]">
-                          Condition: {pat.condition}
-                        </p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDeletePatientError('');
-                          setPatientToDelete(pat);
-                        }}
-                        className="inline-flex items-center gap-1 rounded-lg border border-red-200 px-2.5 py-1 text-xs font-medium text-red-600 transition hover:bg-red-50"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <Pagination
-                pagination={patientsPagination}
-                onPageChange={(nextPage) => {
-                  setPatientsPage(nextPage);
-                  loadDoctorPatients(selectedDoctor._id, nextPage);
-                }}
-              />
-            </div>
-          </div>
-        )}
-      </Modal>
-
-      {/* Delete Doctor Confirmation */}
       <ConfirmDialog
         open={Boolean(doctorToDelete)}
         onClose={() => setDoctorToDelete(null)}
@@ -785,21 +674,6 @@ export default function DoctorsPage() {
         }
         loading={deletingDoctor}
         error={deleteDoctorError}
-      />
-
-      {/* Delete Patient from Doctor Confirmation */}
-      <ConfirmDialog
-        open={Boolean(patientToDelete)}
-        onClose={() => setPatientToDelete(null)}
-        onConfirm={handleConfirmDeletePatient}
-        title="Remove Patient"
-        message={
-          patientToDelete
-            ? `Delete patient "${patientToDelete.name}" from ${selectedDoctor?.name}'s list?`
-            : ''
-        }
-        loading={deletingPatient}
-        error={deletePatientError}
       />
     </AppShell>
   );

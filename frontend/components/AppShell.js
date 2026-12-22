@@ -9,6 +9,7 @@ import {
   LogOut,
   Menu,
   Stethoscope,
+  UserCog,
   Users,
   X,
 } from 'lucide-react';
@@ -19,6 +20,7 @@ const NAV_ITEMS = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/doctors', label: 'Doctors', icon: Stethoscope },
   { href: '/patients', label: 'Patients', icon: Users },
+  { href: '/profile', label: 'Profile', icon: UserCog },
 ];
 
 export default function AppShell({ title, subtitle, actions, children }) {
@@ -123,17 +125,30 @@ export default function AppShell({ title, subtitle, actions, children }) {
       </div>
 
       <div className="border-t border-[#e6e8e4] p-3">
-        <div className="flex items-center gap-3 rounded-xl bg-[#f7f8f6] px-3 py-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e4d45] text-xs font-semibold text-white">
-            {initials}
-          </div>
+        <Link
+          href="/profile"
+          onClick={() => setMobileNavOpen(false)}
+          className="flex items-center gap-3 rounded-xl bg-[#f7f8f6] px-3 py-2.5 transition hover:bg-[#e8f4f0]"
+        >
+          {admin.profilePhoto ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={admin.profilePhoto}
+              alt={admin.name}
+              className="h-9 w-9 shrink-0 rounded-full object-cover border border-[#e6e8e4]"
+            />
+          ) : (
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#0e4d45] text-xs font-semibold text-white">
+              {initials}
+            </div>
+          )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-semibold text-[#161e1c]">
               {admin.name}
             </p>
             <p className="truncate text-xs text-[#5c6864]">{admin.email}</p>
           </div>
-        </div>
+        </Link>
         <button
           type="button"
           onClick={handleLogout}

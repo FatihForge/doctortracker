@@ -15,6 +15,11 @@ export async function getDoctorById(id) {
   return data;
 }
 
+export async function updateDoctor(id, payload) {
+  const { data } = await api.put(`/doctors/${id}`, payload);
+  return data;
+}
+
 export async function deleteDoctor(id) {
   const { data } = await api.delete(`/doctors/${id}`);
   return data;

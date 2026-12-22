@@ -1,5 +1,8 @@
 const mongoose = require('mongoose');
 
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 const patientSchema = new mongoose.Schema(
   {
     name: {
@@ -15,6 +18,48 @@ const patientSchema = new mongoose.Schema(
       trim: true,
       minlength: [2, 'Condition must be at least 2 characters'],
       maxlength: [200, 'Condition cannot exceed 200 characters'],
+    },
+    phone: {
+      type: String,
+      required: [true, 'Mobile number is required'],
+      trim: true,
+      minlength: [6, 'Mobile number must be at least 6 characters'],
+      maxlength: [30, 'Mobile number cannot exceed 30 characters'],
+    },
+    address: {
+      type: String,
+      required: [true, 'Address is required'],
+      trim: true,
+      minlength: [2, 'Address must be at least 2 characters'],
+      maxlength: [250, 'Address cannot exceed 250 characters'],
+    },
+    age: {
+      type: Number,
+      required: [true, 'Age is required'],
+      min: [0, 'Age cannot be negative'],
+      max: [150, 'Age cannot exceed 150'],
+    },
+    bloodGroup: {
+      type: String,
+      trim: true,
+      uppercase: true,
+      enum: ['', ...BLOOD_GROUPS],
+      default: '',
+    },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: '',
+      validate: {
+        validator: (value) => !value || EMAIL_REGEX.test(value),
+        message: 'Please provide a valid email address',
+      },
+    },
+    photo: {
+      type: String,
+      trim: true,
+      default: '',
     },
     doctorId: {
       type: mongoose.Schema.Types.ObjectId,

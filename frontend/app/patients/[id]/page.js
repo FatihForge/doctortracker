@@ -1,0 +1,574 @@
+'use client';
+
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { useParams, useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  ArrowRightLeft,
+  Building2,
+  Calendar,
+  Droplets,
+  Mail,
+  MapPin,
+  Pencil,
+  Phone,
+  Stethoscope,
+  Trash2,
+} from 'lucide-react';
+import AppShell from '@/components/AppShell';
+import ConfirmDialog from '@/components/ConfirmDialog';
+import ImageUpload from '@/components/ImageUpload';
+import Modal from '@/components/Modal';
+import { getErrorMessage } from '@/lib/api';
+import { getDoctors } from '@/services/doctorService';
+import {
+  deletePatient,
+  getPatientById,
+  reassignPatientDoctor,
+  updatePatient,
+} from '@/services/patientService';
+
+const BLOOD_GROUPS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
+
+function PatientProfileContent() {
+  const { id } = useParams();
+  const router = useRouter();
+
+  const [patient, setPatient] = useState(null);
+  const [doctors, setDoctors] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+
+  // Edit modal
+  const [editOpen, setEditOpen] = useState(false);
+  const [editForm, setEditForm] = useState({
+    name: '',
+    condition: '',
+    phone: '',
+    address: '',
+    age: '',
+    bloodGroup: '',
+    email: '',
+    photo: '',
+    doctorId: '',
+  });
+  const [savingEdit, setSavingEdit] = useState(false);
+  const [editError, setEditError] = useState('');
+
+  // Reassign doctor
+  const [newDoctorId, setNewDoctorId] = useState('');
+  const [reassigning, setReassigning] = useState(false);
+
+  // Delete confirm
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
+
+  useEffect(() => {
+    if (!id) return;
+    let active = true;
+
+    async function load() {
+      try {
+        const [patRes, docRes] = await Promise.all([
+          getPatientById(id),
+          getDoctors({ page: 1, limit: 100 }),
+        ]);
+        if (active) {
+          setPatient(patRes.patient);
+          setNewDoctorId(patRes.patient?.doctorId?._id || '');
+          setDoctors(docRes.doctors || []);
+        }
+      } catch (err) {
+        if (active) {
+          setError(getErrorMessage(err, 'Failed to load patient profile'));
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    load();
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
+  function openEditModal() {
+    if (!patient) return;
+    setEditForm({
+      name: patient.name || '',
+      condition: patient.condition || '',
+      phone: patient.phone || '',
+      address: patient.address || '',
+      age: patient.age ?? '',
+      bloodGroup: patient.bloodGroup || '',
+      email: patient.email || '',
+      photo: patient.photo || '',
+      doctorId: patient.doctorId?._id || patient.doctorId || '',
+    });
+    setEditError('');
+    setEditOpen(true);
+  }
+
+  async function handleSaveEdit(event) {
+    event.preventDefault();
+    setSavingEdit(true);
+    setEditError('');
+    try {
+      const data = await updatePatient(id, {
+        ...editForm,
+        age: Number(editForm.age),
+      });
+      setPatient(data.patient);
+      setNewDoctorId(data.patient?.doctorId?._id || '');
+      setEditOpen(false);
+      setSuccessMsg('Patient details updated successfully.');
+    } catch (err) {
+      setEditError(getErrorMessage(err, 'Failed to update patient'));
+    } finally {
+      setSavingEdit(false);
+    }
+  }
+
+  async function handleReassign(event) {
+    event.preventDefault();
+    if (!newDoctorId) return;
+    setReassigning(true);
+    setError('');
+    setSuccessMsg('');
+    try {
+      await reassignPatientDoctor(id, newDoctorId);
+      const fresh = await getPatientById(id);
+      setPatient(fresh.patient);
+      setSuccessMsg('Patient reassigned to new doctor.');
+    } catch (err) {
+      setError(getErrorMessage(err, 'Failed to reassign doctor'));
+    } finally {
+      setReassigning(false);
+    }
+  }
+
+  async function handleConfirmDelete() {
+    setDeleting(true);
+    setDeleteError('');
+    try {
+      await deletePatient(id);
+      router.replace('/patients');
+    } catch (err) {
+      setDeleteError(getErrorMessage(err, 'Failed to delete patient'));
+    } finally {
+      setDeleting(false);
+    }
+  }
+
+  return (
+    <AppShell
+      title={patient ? patient.name : 'Patient Profile'}
+      subtitle={
+        patient
+          ? `Condition: ${patient.condition}`
+          : 'Full patient record and assigned doctor'
+      }
+      actions={
+        <Link
+          href="/patients"
+          className="inline-flex items-center gap-2 rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
+        >
+          <ArrowLeft className="h-4 w-4" />
+          <span>All Patients</span>
+        </Link>
+      }
+    >
+      <div className="space-y-6">
+        {successMsg && (
+          <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+            <span>{successMsg}</span>
+            <button
+              type="button"
+              onClick={() => setSuccessMsg('')}
+              className="text-xs font-semibold underline"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
+        {error && (
+          <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">
+            {error}
+          </div>
+        )}
+
+        {loading ? (
+          <div className="rounded-2xl border border-[#e6e8e4] bg-white p-10 text-center text-sm text-[#5c6864]">
+            Loading patient profile...
+          </div>
+        ) : !patient ? (
+          <div className="rounded-2xl border border-[#e6e8e4] bg-white p-10 text-center">
+            <p className="text-sm font-medium text-[#161e1c]">
+              Patient not found
+            </p>
+            <Link
+              href="/patients"
+              className="mt-3 inline-flex rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-medium text-white"
+            >
+              Back to Patients
+            </Link>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* Patient Details Card */}
+            <section className="rounded-2xl border border-[#e6e8e4] bg-white p-6 lg:col-span-2">
+              <div className="flex flex-col justify-between gap-4 border-b border-[#e6e8e4] pb-5 sm:flex-row sm:items-start">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  {patient.photo ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={patient.photo}
+                      alt={patient.name}
+                      className="h-20 w-20 shrink-0 rounded-2xl border border-[#e6e8e4] object-cover"
+                    />
+                  ) : (
+                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#0e4d45] text-2xl font-semibold text-white">
+                      {patient.name.slice(0, 2).toUpperCase()}
+                    </div>
+                  )}
+
+                  <div>
+                    <h2 className="text-xl font-semibold text-[#161e1c]">
+                      {patient.name}
+                    </h2>
+                    <div className="mt-1.5 flex flex-wrap gap-2">
+                      <span className="inline-flex rounded-full bg-amber-50 px-3 py-0.5 text-xs font-semibold text-amber-800">
+                        {patient.condition}
+                      </span>
+                      {patient.bloodGroup && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-0.5 text-xs font-semibold text-red-700">
+                          <Droplets className="h-3 w-3" />
+                          {patient.bloodGroup}
+                        </span>
+                      )}
+                      <span className="inline-flex rounded-full bg-[#f4f5f2] px-3 py-0.5 text-xs font-medium text-[#5c6864]">
+                        Age: {patient.age ?? '—'} yrs
+                      </span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex shrink-0 gap-2">
+                  <button
+                    type="button"
+                    onClick={openEditModal}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
+                  >
+                    <Pencil className="h-4 w-4 text-[#0e4d45]" />
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteError('');
+                      setDeleteOpen(true);
+                    }}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-5 grid grid-cols-1 gap-4 text-sm sm:grid-cols-2">
+                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
+                  <p className="text-xs font-medium text-[#87928e]">
+                    Mobile Number
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
+                    <Phone className="h-4 w-4 text-[#0e4d45]" />
+                    {patient.phone || '—'}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
+                  <p className="text-xs font-medium text-[#87928e]">Email</p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
+                    <Mail className="h-4 w-4 text-[#0e4d45]" />
+                    {patient.email || 'Not provided'}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#f7f8f6] p-3.5 sm:col-span-2">
+                  <p className="text-xs font-medium text-[#87928e]">Address</p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
+                    <MapPin className="h-4 w-4 text-[#0e4d45]" />
+                    {patient.address || '—'}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
+                  <p className="text-xs font-medium text-[#87928e]">
+                    Registered Date
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
+                    <Calendar className="h-4 w-4 text-[#0e4d45]" />
+                    {new Date(patient.createdAt).toLocaleDateString()}
+                  </p>
+                </div>
+
+                <div className="rounded-xl bg-[#f7f8f6] p-3.5">
+                  <p className="text-xs font-medium text-[#87928e]">
+                    Last Updated
+                  </p>
+                  <p className="mt-1 flex items-center gap-2 font-medium text-[#161e1c]">
+                    <Calendar className="h-4 w-4 text-[#0e4d45]" />
+                    {new Date(patient.updatedAt).toLocaleDateString()}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Assigned Doctor & Reassignment */}
+            <section className="space-y-5 rounded-2xl border border-[#e6e8e4] bg-white p-6">
+              <div>
+                <h3 className="flex items-center gap-2 text-base font-semibold text-[#161e1c]">
+                  <Stethoscope className="h-5 w-5 text-[#0e4d45]" />
+                  Assigned Doctor
+                </h3>
+
+                {patient.doctorId ? (
+                  <Link
+                    href={`/doctors/${patient.doctorId._id}`}
+                    className="mt-3 block rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] p-4 transition hover:border-[#0e4d45]/50"
+                  >
+                    <p className="font-semibold text-[#161e1c]">
+                      {patient.doctorId.name}
+                    </p>
+                    <p className="mt-0.5 text-xs font-medium text-[#0e4d45]">
+                      {patient.doctorId.specialization}
+                    </p>
+                    <p className="mt-2 flex items-center gap-1.5 text-xs text-[#5c6864]">
+                      <Building2 className="h-3.5 w-3.5" />
+                      {patient.doctorId.hospital}
+                    </p>
+                  </Link>
+                ) : (
+                  <p className="mt-3 text-sm text-[#5c6864]">Unassigned</p>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleReassign}
+                className="border-t border-[#e6e8e4] pt-4 space-y-3"
+              >
+                <label className="flex items-center gap-2 text-sm font-semibold text-[#161e1c]">
+                  <ArrowRightLeft className="h-4 w-4 text-[#0e4d45]" />
+                  Reassign to Another Doctor
+                </label>
+                <select
+                  required
+                  value={newDoctorId}
+                  onChange={(e) => setNewDoctorId(e.target.value)}
+                  className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+                >
+                  <option value="">Select doctor</option>
+                  {doctors.map((doc) => (
+                    <option key={doc._id} value={doc._id}>
+                      {doc.name} ({doc.specialization})
+                    </option>
+                  ))}
+                </select>
+                <button
+                  type="submit"
+                  disabled={
+                    reassigning ||
+                    !newDoctorId ||
+                    newDoctorId === patient.doctorId?._id
+                  }
+                  className="w-full rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {reassigning ? 'Reassigning...' : 'Reassign Doctor'}
+                </button>
+              </form>
+            </section>
+          </div>
+        )}
+      </div>
+
+      {/* Edit Patient Modal */}
+      <Modal
+        open={editOpen}
+        onClose={() => setEditOpen(false)}
+        title="Edit Patient"
+        subtitle="Update patient information"
+      >
+        <form onSubmit={handleSaveEdit} className="space-y-4">
+          {editError && (
+            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+              {editError}
+            </div>
+          )}
+
+          <ImageUpload
+            value={editForm.photo}
+            onChange={(url) => setEditForm((prev) => ({ ...prev, photo: url }))}
+            fallbackText={editForm.name || 'PT'}
+            label="Patient Photo (optional)"
+          />
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Name <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={editForm.name}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, name: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Condition <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={editForm.condition}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, condition: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Mobile Number <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="text"
+                required
+                value={editForm.phone}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, phone: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Age <span className="text-red-500">*</span>
+              </label>
+              <input
+                type="number"
+                required
+                min={0}
+                max={150}
+                value={editForm.age}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, age: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+              Address <span className="text-red-500">*</span>
+            </label>
+            <input
+              type="text"
+              required
+              value={editForm.address}
+              onChange={(e) =>
+                setEditForm({ ...editForm, address: e.target.value })
+              }
+              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+            />
+          </div>
+
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Blood Group
+              </label>
+              <select
+                value={editForm.bloodGroup}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, bloodGroup: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              >
+                <option value="">Not specified</option>
+                {BLOOD_GROUPS.map((bg) => (
+                  <option key={bg} value={bg}>
+                    {bg}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
+                Email
+              </label>
+              <input
+                type="email"
+                value={editForm.email}
+                onChange={(e) =>
+                  setEditForm({ ...editForm, email: e.target.value })
+                }
+                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
+            <button
+              type="button"
+              onClick={() => setEditOpen(false)}
+              className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
+            >
+              Cancel
+            </button>
+            <button
+              type="submit"
+              disabled={savingEdit}
+              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
+            >
+              {savingEdit ? 'Saving...' : 'Save Changes'}
+            </button>
+          </div>
+        </form>
+      </Modal>
+
+      <ConfirmDialog
+        open={deleteOpen}
+        onClose={() => setDeleteOpen(false)}
+        onConfirm={handleConfirmDelete}
+        title="Delete Patient"
+        message={`Are you sure you want to permanently delete "${patient?.name}"?`}
+        loading={deleting}
+        error={deleteError}
+      />
+    </AppShell>
+  );
+}
+
+export default function PatientProfilePage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-[#f7f8f6]" />}>
+      <PatientProfileContent />
+    </Suspense>
+  );
+}

@@ -1,20 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f4f5f1;
-  --foreground: #141c19;
+  --background: #ebf0ec;
+  --foreground: #0f1715;
   --surface: #ffffff;
-  --surface-subtle: #f8f9f6;
-  --track: #ecefe9;
-  --border: #e5e8e2;
-  --ink-secondary: #596661;
-  --ink-muted: #86938e;
-  --brand-teal: #0d5248;
-  --brand-teal-hover: #093e36;
-  --brand-lime: #dcf67e;
-  --brand-mint: #e8f3ef;
-  --row-hover: #eef6f4;
-  --pill-active: #151b18;
+  --surface-subtle: #f3f6f4;
+  --track: #dfe6e1;
+  --border: #cfd7d1;
+  --ink-secondary: #3f4d47;
+  --ink-muted: #5c6b65;
+  --brand-teal: #09473e;
+  --brand-teal-hover: #06332c;
+  --brand-lime: #ccf056;
+  --brand-mint: #dff0e9;
+  --row-hover: #e3f1ec;
+  --pill-active: #0f1715;
 }
 
 @theme inline {
@@ -29,24 +29,24 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
 .medicore-insight {
-  background: linear-gradient(120deg, #e1f68a 0%, #dcf2cf 45%, #c9e8e3 100%);
+  background: linear-gradient(120deg, #d4f26b 0%, #c8ecc2 45%, #b2dfd8 100%);
 }
 
 .medicore-card {
   background: #ffffff;
-  border: 1px solid #e5e8e2;
-  box-shadow: 0 1px 2px rgba(20, 28, 25, 0.03);
+  border: 1px solid #cfd7d1;
+  box-shadow: 0 1px 3px rgba(15, 23, 21, 0.05);
 }
 
 .medicore-nav-active {
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(20, 28, 25, 0.06), 0 0 0 1px #e3e6e0;
+  box-shadow: 0 1px 3px rgba(15, 23, 21, 0.08), 0 0 0 1px #c7d3cc;
 }
 
 @keyframes panelEnter {

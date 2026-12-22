@@ -30,6 +30,8 @@ async function getPatients(req, res, next) {
         { condition: regex },
         { phone: regex },
         { email: regex },
+        { address: regex },
+        { bloodGroup: regex },
       ];
     }
 

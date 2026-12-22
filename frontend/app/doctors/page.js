@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
+  ArrowUpRight,
   Building2,
-  Eye,
   Mail,
-  Pencil,
   Phone,
   Plus,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Stethoscope,
   Trash2,
 } from 'lucide-react';
@@ -25,7 +26,6 @@ import {
   createDoctor,
   deleteDoctor,
   getDoctors,
-  updateDoctor,
 } from '@/services/doctorService';
 
 const INITIAL_DOCTOR_FORM = {
@@ -52,9 +52,8 @@ export default function DoctorsPage() {
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
 
-  // Create / Edit Doctor Modal
+  // Create Doctor Modal
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
-  const [editingDoctorId, setEditingDoctorId] = useState(null);
   const [doctorForm, setDoctorForm] = useState(INITIAL_DOCTOR_FORM);
   const [savingDoctor, setSavingDoctor] = useState(false);
   const [doctorFormError, setDoctorFormError] = useState('');
@@ -136,22 +135,7 @@ export default function DoctorsPage() {
   }
 
   function openCreateDoctorModal() {
-    setEditingDoctorId(null);
     setDoctorForm(INITIAL_DOCTOR_FORM);
-    setDoctorFormError('');
-    setDoctorModalOpen(true);
-  }
-
-  function openEditDoctorModal(doctor) {
-    setEditingDoctorId(doctor._id);
-    setDoctorForm({
-      name: doctor.name || '',
-      specialization: doctor.specialization || '',
-      hospital: doctor.hospital || '',
-      phone: doctor.phone || '',
-      email: doctor.email || '',
-      photo: doctor.photo || '',
-    });
     setDoctorFormError('');
     setDoctorModalOpen(true);
   }
@@ -161,18 +145,12 @@ export default function DoctorsPage() {
     setDoctorFormError('');
     setSavingDoctor(true);
     try {
-      if (editingDoctorId) {
-        await updateDoctor(editingDoctorId, doctorForm);
-        setSuccessMsg('Doctor updated successfully.');
-      } else {
-        await createDoctor(doctorForm);
-        setSuccessMsg('Doctor created successfully.');
-        setPage(1);
-      }
+      await createDoctor(doctorForm);
+      setSuccessMsg('Doctor created successfully.');
+      setPage(1);
       setDoctorModalOpen(false);
       setDoctorForm(INITIAL_DOCTOR_FORM);
-      setEditingDoctorId(null);
-      fetchDoctors(editingDoctorId ? page : 1, {
+      fetchDoctors(1, {
         search,
         specialization,
         hospital,
@@ -180,12 +158,7 @@ export default function DoctorsPage() {
         endDate,
       });
     } catch (err) {
-      setDoctorFormError(
-        getErrorMessage(
-          err,
-          editingDoctorId ? 'Failed to update doctor' : 'Failed to create doctor'
-        )
-      );
+      setDoctorFormError(getErrorMessage(err, 'Failed to create doctor'));
     } finally {
       setSavingDoctor(false);
     }
@@ -213,37 +186,45 @@ export default function DoctorsPage() {
     }
   }
 
+  const hasActiveFilters = Boolean(
+    search.trim() ||
+      specialization.trim() ||
+      hospital.trim() ||
+      startDate ||
+      endDate
+  );
+
   return (
     <AppShell
       title="Doctors"
       sectionLabel="Patient care"
     >
-      <div className="space-y-5">
-        {/* Editorial Count Header matching MediCore patients.png */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-[28px] leading-tight tracking-tight text-[#141c19] sm:text-[32px]">
-              <span className="font-semibold tabular-nums">
+      <div className="space-y-3">
+        {/* Editorial Count Header + compact spacing */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h2 className="text-[24px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
+              <span className="font-bold tabular-nums">
                 {pagination?.total ?? doctors.length}
               </span>{' '}
-              <span className="font-normal text-[#7c8883]">doctors</span>
+              <span className="font-normal text-[#5c6b65]">doctors</span>
             </h2>
-            <p className="mt-1 text-[13px] text-[#86938e]">
-              One profile per practitioner with full patient roster and contact details.
+            <p className="text-[12.5px] text-[#5c6b65]">
+              One profile per practitioner with full patient roster.
             </p>
           </div>
           <button
             type="button"
             onClick={openCreateDoctorModal}
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0d5248] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36]"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#09473e] px-3.5 text-[13px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
           >
-            <Plus className="h-4 w-4" />
+            <Plus className="h-3.5 w-3.5" />
             <span>Add doctor</span>
           </button>
         </div>
 
         {successMsg && (
-          <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">
             <span>{successMsg}</span>
             <button
               type="button"
@@ -255,57 +236,9 @@ export default function DoctorsPage() {
           </div>
         )}
 
-        {/* Search & Filters */}
-        <form
-          onSubmit={handleFilterSubmit}
-          className="rounded-2xl border border-[#e6e8e4] bg-white p-4"
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#87928e]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search name, specialization, hospital, email..."
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] py-2 pl-9 pr-3 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <input
-              type="text"
-              value={specialization}
-              onChange={(e) => setSpecialization(e.target.value)}
-              placeholder="Filter specialization"
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-            />
-
-            <input
-              type="text"
-              value={hospital}
-              onChange={(e) => setHospital(e.target.value)}
-              placeholder="Filter hospital"
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-            />
-
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                className="flex-1 rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0a3b35]"
-              >
-                Apply
-              </button>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-sm font-medium text-[#5c6864] transition hover:bg-[#f4f5f2]"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3">
+        {/* Unboxed Single-Row MediCore Toolbar */}
+        <form onSubmit={handleFilterSubmit} className="w-full">
+          <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between xl:gap-3">
             <DateRangeFilter
               startDate={startDate}
               endDate={endDate}
@@ -322,6 +255,65 @@ export default function DoctorsPage() {
                 });
               }}
             />
+
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0 xl:flex-nowrap">
+              <div className="relative min-w-0 sm:w-[155px] xl:w-[150px] 2xl:w-[180px]">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search doctor..."
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                />
+              </div>
+
+              <div className="relative min-w-0 sm:w-[125px] xl:w-[120px] 2xl:w-[145px]">
+                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={specialization}
+                  onChange={(e) => setSpecialization(e.target.value)}
+                  placeholder="Specialty"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                />
+              </div>
+
+              <div className="relative min-w-0 sm:w-[130px] xl:w-[125px] 2xl:w-[150px]">
+                <Building2 className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={hospital}
+                  onChange={(e) => setHospital(e.target.value)}
+                  placeholder="Hospital"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="submit"
+                  className="inline-flex h-8.5 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#cfd7d1] bg-white px-3 text-[12.5px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.03)] transition hover:bg-[#f0f4f1] sm:flex-initial"
+                >
+                  Filter
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  disabled={!hasActiveFilters}
+                  title="Reset filters"
+                  aria-label="Reset filters"
+                  className={`inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-[10px] border transition ${
+                    hasActiveFilters
+                      ? 'border-[#cfd7d1] bg-white text-[#3f4d47] hover:bg-[#dfe6e1] hover:text-[#0f1715]'
+                      : 'cursor-not-allowed border-transparent bg-transparent text-[#86938e]/50'
+                  }`}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         </form>
 
@@ -331,214 +323,128 @@ export default function DoctorsPage() {
           </div>
         )}
 
-        {/* Doctors List */}
-        <div className="overflow-hidden rounded-2xl border border-[#e6e8e4] bg-white">
-          {loading ? (
-            <div className="p-10 text-center text-sm text-[#5c6864]">
-              Loading doctors...
-            </div>
-          ) : doctors.length === 0 ? (
-            <div className="p-10 text-center">
-              <Stethoscope className="mx-auto h-8 w-8 text-[#87928e]" />
-              <p className="mt-2 text-sm font-medium text-[#161e1c]">
-                No doctors found
-              </p>
-              <p className="mt-1 text-xs text-[#5c6864]">
-                Try adjusting your filters or add a new doctor.
-              </p>
-            </div>
-          ) : (
-            <>
-              {/* Desktop Table */}
-              <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-[13.5px]">
-                  <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#86938e]">
-                    <tr>
-                      <th className="px-5 py-3">Doctor</th>
-                      <th className="px-5 py-3">Specialization</th>
-                      <th className="px-5 py-3">Hospital</th>
-                      <th className="px-5 py-3">Contact</th>
-                      <th className="px-5 py-3">Added</th>
-                      <th className="px-5 py-3 text-right">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f0f2ed]">
-                    {doctors.map((doc) => (
-                      <tr key={doc._id} className="transition hover:bg-[#eef6f4]">
-                        <td className="px-5 py-3.5">
-                          <Link
-                            href={`/doctors/${doc._id}`}
-                            className="group flex items-center gap-3"
-                          >
-                            {doc.photo ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={doc.photo}
-                                alt={doc.name}
-                                className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
-                              />
-                            ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-xs font-semibold text-[#0d5248]">
-                                {doc.name.slice(0, 2).toUpperCase()}
-                              </div>
-                            )}
-                            <span className="font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
+        {/* Doctors Card Grid */}
+        {loading ? (
+          <div className="medicore-card rounded-[18px] p-10 text-center text-sm text-[#596661]">
+            Loading doctors...
+          </div>
+        ) : doctors.length === 0 ? (
+          <div className="medicore-card rounded-[18px] p-10 text-center">
+            <Stethoscope className="mx-auto h-8 w-8 text-[#86938e]" />
+            <p className="mt-2 text-sm font-medium text-[#141c19]">
+              No doctors found
+            </p>
+            <p className="mt-1 text-xs text-[#86938e]">
+              Try adjusting your filters or add a new doctor.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              {doctors.map((doc) => {
+                const initials = doc.name
+                  .replace(/^Prof\.?\s*/i, '')
+                  .replace(/^Dr\.?\s*/i, '')
+                  .split(' ')
+                  .filter(Boolean)
+                  .map((p) => p[0])
+                  .join('')
+                  .slice(0, 2)
+                  .toUpperCase();
+
+                return (
+                  <Link
+                    key={doc._id}
+                    href={`/doctors/${doc._id}`}
+                    className="group medicore-card flex flex-col justify-between rounded-[18px] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5248]/45 hover:shadow-[0_12px_28px_-14px_rgba(13,82,72,0.28)]"
+                  >
+                    <div>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex min-w-0 items-center gap-3.5">
+                          {doc.photo ? (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img
+                              src={doc.photo}
+                              alt={doc.name}
+                              className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top ring-1 ring-black/5 transition duration-200 group-hover:ring-[#0d5248]/30"
+                            />
+                          ) : (
+                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e9f3f0] text-sm font-semibold text-[#0d5248]">
+                              {initials || 'DR'}
+                            </div>
+                          )}
+
+                          <div className="min-w-0">
+                            <h3 className="truncate text-[15px] font-semibold text-[#141c19] transition group-hover:text-[#0d5248]">
                               {doc.name}
+                            </h3>
+                            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-medium text-[#176e44]">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
+                              {doc.specialization}
                             </span>
-                          </Link>
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[12px] font-medium text-[#176e44]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
-                            {doc.specialization}
-                          </span>
-                        </td>
-                        <td className="px-5 py-4 text-[#5c6864]">
-                          {doc.hospital}
-                        </td>
-                        <td className="px-5 py-4 text-xs text-[#5c6864]">
-                          <div>{doc.phone}</div>
-                          <div className="text-[#87928e]">{doc.email}</div>
-                        </td>
-                        <td className="px-5 py-4 text-xs text-[#5c6864]">
-                          {new Date(doc.createdAt).toLocaleDateString()}
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <Link
-                              href={`/doctors/${doc._id}`}
-                              className="inline-flex items-center gap-1.5 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                            >
-                              <Eye className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              View
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => openEditDoctorModal(doc)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                            >
-                              <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDeleteDoctorError('');
-                                setDoctorToDelete(doc);
-                              }}
-                              className="inline-flex items-center rounded-lg border border-red-200 bg-white p-1.5 text-red-600 transition hover:bg-red-50"
-                              aria-label={`Delete ${doc.name}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
                           </div>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {/* Mobile Cards */}
-              <div className="divide-y divide-[#e6e8e4] md:hidden">
-                {doctors.map((doc) => (
-                  <div key={doc._id} className="space-y-2.5 p-4">
-                    <div className="flex items-start justify-between gap-2">
-                      <Link
-                        href={`/doctors/${doc._id}`}
-                        className="flex items-center gap-3"
-                      >
-                        {doc.photo ? (
-                          // eslint-disable-next-line @next/next/no-img-element
-                          <img
-                            src={doc.photo}
-                            alt={doc.name}
-                            className="h-10 w-10 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
-                          />
-                        ) : (
-                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
-                            {doc.name.slice(0, 2).toUpperCase()}
-                          </div>
-                        )}
-                        <div>
-                          <p className="font-semibold text-[#161e1c]">
-                            {doc.name}
-                          </p>
-                          <span className="mt-0.5 inline-flex rounded-full bg-[#e8f4f0] px-2.5 py-0.5 text-xs font-medium text-[#0e4d45]">
-                            {doc.specialization}
-                          </span>
                         </div>
-                      </Link>
-                      <span className="text-xs text-[#87928e]">
-                        {new Date(doc.createdAt).toLocaleDateString()}
+
+                        <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98a39f] transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0d5248]" />
+                      </div>
+
+                      <div className="mt-4 space-y-1.5 text-[12.5px] text-[#596661]">
+                        <p className="flex items-center gap-2 truncate">
+                          <Building2 className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
+                          <span className="truncate">{doc.hospital}</span>
+                        </p>
+                        <p className="flex items-center gap-2 tabular-nums">
+                          <Phone className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
+                          <span>{doc.phone}</span>
+                        </p>
+                        <p className="flex items-center gap-2 truncate">
+                          <Mail className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
+                          <span className="truncate">{doc.email}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#f0f2ed] pt-3.5">
+                      <span className="text-[12px] font-medium text-[#86938e] transition group-hover:text-[#0d5248]">
+                        View full profile
                       </span>
-                    </div>
 
-                    <div className="space-y-1 text-xs text-[#5c6864]">
-                      <p className="flex items-center gap-1.5">
-                        <Building2 className="h-3.5 w-3.5 text-[#87928e]" />
-                        {doc.hospital}
-                      </p>
-                      <p className="flex items-center gap-1.5">
-                        <Phone className="h-3.5 w-3.5 text-[#87928e]" />
-                        {doc.phone}
-                      </p>
-                      <p className="flex items-center gap-1.5">
-                        <Mail className="h-3.5 w-3.5 text-[#87928e]" />
-                        {doc.email}
-                      </p>
-                    </div>
-
-                    <div className="flex gap-2 pt-1">
-                      <Link
-                        href={`/doctors/${doc._id}`}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
-                      >
-                        <Eye className="h-3.5 w-3.5 text-[#0e4d45]" />
-                        Profile
-                      </Link>
                       <button
                         type="button"
-                        onClick={() => openEditDoctorModal(doc)}
-                        className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
-                      >
-                        <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          e.preventDefault();
+                          e.stopPropagation();
                           setDeleteDoctorError('');
                           setDoctorToDelete(doc);
                         }}
-                        className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-600"
+                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:bg-red-50"
+                        aria-label={`Delete ${doc.name}`}
+                        title="Delete doctor"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
-                  </div>
-                ))}
-              </div>
-            </>
-          )}
+                  </Link>
+                );
+              })}
+            </div>
 
-          <Pagination
-            pagination={pagination}
-            onPageChange={(nextPage) => setPage(nextPage)}
-          />
-        </div>
+            <div className="medicore-card overflow-hidden rounded-[18px]">
+              <Pagination
+                pagination={pagination}
+                onPageChange={(nextPage) => setPage(nextPage)}
+              />
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Create / Edit Doctor Modal */}
+      {/* Create Doctor Modal */}
       <Modal
         open={doctorModalOpen}
         onClose={() => setDoctorModalOpen(false)}
-        title={editingDoctorId ? 'Edit Doctor' : 'Add New Doctor'}
-        subtitle={
-          editingDoctorId
-            ? 'Update practitioner details'
-            : 'Register a practitioner in Doctor Tracker'
-        }
+        title="Add New Doctor"
+        subtitle="Register a practitioner in Doctor Tracker"
       >
         <form onSubmit={handleSaveDoctor} className="space-y-4">
           {doctorFormError && (
@@ -661,11 +567,7 @@ export default function DoctorsPage() {
               disabled={savingDoctor}
               className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
             >
-              {savingDoctor
-                ? 'Saving...'
-                : editingDoctorId
-                  ? 'Save Changes'
-                  : 'Create Doctor'}
+              {savingDoctor ? 'Saving...' : 'Create Doctor'}
             </button>
           </div>
         </form>

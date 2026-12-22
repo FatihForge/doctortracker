@@ -755,6 +755,33 @@ const swaggerSpec = {
         },
       },
     },
+    '/api/search': {
+      get: {
+        tags: ['Dashboard'],
+        summary: 'Unified search across doctors and patients',
+        security: [{ cookieAuth: [] }, { bearerAuth: [] }],
+        parameters: [
+          { name: 'q', in: 'query', required: true, schema: { type: 'string' }, description: 'Search by name, phone, hospital, specialization, condition, address, blood group, or email' },
+        ],
+        responses: {
+          200: {
+            description: 'Matching doctors and patients',
+            content: {
+              'application/json': {
+                schema: {
+                  type: 'object',
+                  properties: {
+                    doctors: { type: 'array', items: { $ref: '#/components/schemas/Doctor' } },
+                    patients: { type: 'array', items: { $ref: '#/components/schemas/Patient' } },
+                  },
+                },
+              },
+            },
+          },
+          401: { description: 'Unauthorized', content: { 'application/json': { schema: { $ref: '#/components/schemas/ErrorResponse' } } } },
+        },
+      },
+    },
     '/api/dashboard/stats': {
       get: {
         tags: ['Dashboard'],

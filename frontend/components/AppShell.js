@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { logoutAdmin } from '@/services/authService';
+import { globalSearch } from '@/services/searchService';
 
 const PRIMARY_NAV = [
   { href: '/dashboard', label: 'Overview', icon: LayoutDashboard },
@@ -52,6 +53,65 @@ export default function AppShell({
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
+  const [searchResults, setSearchResults] = useState({ doctors: [], patients: [] });
+  const [searchLoading, setSearchLoading] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const searchBoxRef = useRef(null);
+
+  useEffect(() => {
+    const q = quickQuery.trim();
+    if (!q) {
+      return;
+    }
+
+    let active = true;
+    const timer = setTimeout(async () => {
+      setSearchLoading(true);
+      try {
+        const data = await globalSearch(q);
+        if (active) {
+          setSearchResults({
+            doctors: data.doctors || [],
+            patients: data.patients || [],
+          });
+          setSearchOpen(true);
+        }
+      } catch {
+        if (active) {
+          setSearchResults({ doctors: [], patients: [] });
+        }
+      } finally {
+        if (active) setSearchLoading(false);
+      }
+    }, 220);
+
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [quickQuery]);
+
+  useEffect(() => {
+    function handleOutsideClick(event) {
+      if (
+        searchBoxRef.current &&
+        !searchBoxRef.current.contains(event.target)
+      ) {
+        setSearchOpen(false);
+      }
+    }
+    function handleKeyDown(event) {
+      if (event.key === 'Escape') {
+        setSearchOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, []);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -66,8 +126,8 @@ export default function AppShell({
     event.preventDefault();
     const q = quickQuery.trim();
     if (!q) return;
+    setSearchOpen(false);
     router.push(`/patients?search=${encodeURIComponent(q)}`);
-    setQuickQuery('');
   }
 
   if (loading) {
@@ -122,7 +182,7 @@ export default function AppShell({
   };
 
   const sidebarContent = (
-    <div className="flex h-full flex-col justify-between bg-[#f4f5f1] px-3 py-4">
+    <div className="flex h-full flex-col justify-between overflow-y-auto bg-[#ebf0ec] px-3 py-4">
       <div className="space-y-4">
         <div className="flex items-center justify-between px-1.5">
           <Link
@@ -220,30 +280,30 @@ export default function AppShell({
   );
 
   return (
-    <div className="flex min-h-screen bg-[#f4f5f1]">
-      {/* Desktop Sidebar */}
-      <aside className="hidden w-[238px] shrink-0 lg:block">
-        <div className="sticky top-0 h-screen">{sidebarContent}</div>
+    <div className="min-h-screen bg-[#ebf0ec]">
+      {/* Fixed Desktop Sidebar — stays locked while main content scrolls */}
+      <aside className="fixed inset-y-0 left-0 z-20 hidden w-[238px] lg:block">
+        {sidebarContent}
       </aside>
 
       {/* Mobile Drawer */}
       {mobileNavOpen && (
         <div className="fixed inset-0 z-40 flex lg:hidden">
           <div
-            className="fixed inset-0 bg-[#141c19]/35 backdrop-blur-[1px]"
+            className="fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px]"
             onClick={() => setMobileNavOpen(false)}
           />
-          <aside className="relative z-50 w-[264px] max-w-[85vw] bg-[#f4f5f1] shadow-2xl">
+          <aside className="relative z-50 w-[264px] max-w-[85vw] bg-[#ebf0ec] shadow-2xl">
             {sidebarContent}
           </aside>
         </div>
       )}
 
-      {/* Main Framed Workspace matching MediCore reference */}
-      <div className="flex min-w-0 flex-1 flex-col p-2 sm:p-3 lg:py-3 lg:pl-0 lg:pr-3">
-        <div className="flex min-h-[calc(100vh-24px)] flex-1 flex-col overflow-hidden rounded-[22px] border border-[#e5e8e2] bg-[#fafbf9] shadow-[0_1px_3px_rgba(20,28,25,0.04)]">
+      {/* Main Framed Workspace */}
+      <div className="flex min-h-screen min-w-0 flex-col p-2 sm:p-3 lg:py-3 lg:pl-[238px] lg:pr-3">
+        <div className="flex min-h-[calc(100vh-24px)] flex-1 flex-col rounded-[22px] border border-[#cfd7d1] bg-[#f7faf8] shadow-[0_2px_8px_rgba(15,23,21,0.06)]">
           {/* Top Bar */}
-          <header className="sticky top-0 z-30 flex h-[64px] items-center justify-between gap-3 border-b border-[#e9ece7] bg-[#fafbf9]/95 px-4 backdrop-blur-sm sm:px-6">
+          <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between gap-3 rounded-t-[22px] border-b border-[#d5ddd7] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 type="button"
@@ -264,25 +324,155 @@ export default function AppShell({
             </div>
 
             <div className="flex shrink-0 items-center gap-2.5">
-              <form
-                onSubmit={handleQuickSearch}
-                className="relative hidden md:block"
-              >
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
-                <input
-                  type="text"
-                  value={quickQuery}
-                  onChange={(e) => setQuickQuery(e.target.value)}
-                  placeholder="Search patients..."
-                  className="h-9 w-56 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-4 text-[13px] text-[#141c19] placeholder:text-[#98a39f] outline-none transition focus:w-64 focus:border-[#0d5248]"
-                />
-              </form>
+              <div ref={searchBoxRef} className="relative hidden md:block">
+                <form onSubmit={handleQuickSearch} className="relative">
+                  <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                  <input
+                    type="text"
+                    value={quickQuery}
+                    onFocus={() => {
+                      if (quickQuery.trim()) setSearchOpen(true);
+                    }}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setQuickQuery(val);
+                      if (!val.trim()) {
+                        setSearchOpen(false);
+                        setSearchResults({ doctors: [], patients: [] });
+                      }
+                    }}
+                    placeholder="Search doctors, patients, phone, hospital..."
+                    className="h-9 w-64 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-8 text-[13px] text-[#141c19] placeholder:text-[#98a39f] outline-none transition focus:w-80 focus:border-[#0d5248]"
+                  />
+                  {quickQuery && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setQuickQuery('');
+                        setSearchOpen(false);
+                        setSearchResults({ doctors: [], patients: [] });
+                      }}
+                      aria-label="Clear search"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-full p-0.5 text-[#86938e] hover:bg-[#ecefe9] hover:text-[#141c19]"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </form>
+
+                {searchOpen && quickQuery.trim() && (
+                  <div className="absolute right-0 top-11 z-50 max-h-[70vh] w-[390px] overflow-y-auto rounded-2xl border border-[#e5e8e2] bg-white p-2 shadow-[0_14px_36px_-12px_rgba(20,28,25,0.2)]">
+                    {searchLoading ? (
+                      <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                        Searching...
+                      </div>
+                    ) : searchResults.doctors.length === 0 &&
+                      searchResults.patients.length === 0 ? (
+                      <div className="px-3 py-5 text-center text-xs text-[#86938e]">
+                        No matching doctors or patients found.
+                      </div>
+                    ) : (
+                      <div className="space-y-2">
+                        {searchResults.doctors.length > 0 && (
+                          <div>
+                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                              Doctors ({searchResults.doctors.length})
+                            </p>
+                            <div className="space-y-0.5">
+                              {searchResults.doctors.map((doc) => (
+                                <Link
+                                  key={doc._id}
+                                  href={`/doctors/${doc._id}`}
+                                  onClick={() => setSearchOpen(false)}
+                                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition hover:bg-[#eef6f4]"
+                                >
+                                  {doc.photo ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={doc.photo}
+                                      alt={doc.name}
+                                      className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-black/5"
+                                    />
+                                  ) : (
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-[10.5px] font-semibold text-[#0d5248]">
+                                      {doc.name.slice(0, 2).toUpperCase()}
+                                    </div>
+                                  )}
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-[13px] font-medium text-[#141c19]">
+                                      {doc.name}
+                                    </p>
+                                    <p className="truncate text-[11px] text-[#596661]">
+                                      {doc.specialization} · {doc.hospital}
+                                    </p>
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        {searchResults.patients.length > 0 && (
+                          <div
+                            className={
+                              searchResults.doctors.length > 0
+                                ? 'border-t border-[#f0f2ed] pt-2'
+                                : ''
+                            }
+                          >
+                            <p className="px-2.5 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                              Patients ({searchResults.patients.length})
+                            </p>
+                            <div className="space-y-0.5">
+                              {searchResults.patients.map((pat) => (
+                                <Link
+                                  key={pat._id}
+                                  href={`/patients/${pat._id}`}
+                                  onClick={() => setSearchOpen(false)}
+                                  className="flex items-center gap-2.5 rounded-xl px-2.5 py-2 transition hover:bg-[#eef6f4]"
+                                >
+                                  {pat.photo ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                      src={pat.photo}
+                                      alt={pat.name}
+                                      className="h-8 w-8 shrink-0 rounded-full object-cover object-top ring-1 ring-black/5"
+                                    />
+                                  ) : (
+                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fef4e0] text-[10.5px] font-semibold text-[#a16207]">
+                                      {pat.name.slice(0, 2).toUpperCase()}
+                                    </div>
+                                  )}
+                                  <div className="min-w-0 flex-1">
+                                    <p className="truncate text-[13px] font-medium text-[#141c19]">
+                                      {pat.name}
+                                      <span className="ml-1.5 text-[11px] font-normal text-[#86938e] tabular-nums">
+                                        {pat.phone}
+                                      </span>
+                                    </p>
+                                    <p className="truncate text-[11px] text-[#596661]">
+                                      {pat.condition}
+                                      {pat.doctorId?.name
+                                        ? ` · ${pat.doctorId.name}`
+                                        : ''}
+                                    </p>
+                                  </div>
+                                </Link>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
               <Link
                 href="/dashboard"
-                className="hidden items-center gap-1.5 rounded-full bg-[#dcf67e] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#141c19] shadow-[0_1px_2px_rgba(20,28,25,0.06)] transition hover:brightness-95 sm:inline-flex"
+                className="hidden items-center gap-1.5 rounded-full bg-[#ccf056] px-3.5 py-1.5 text-[12.5px] font-semibold text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.1)] transition hover:brightness-95 sm:inline-flex"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#0d5248]" />
+                <Sparkles className="h-3.5 w-3.5 text-[#09473e]" />
                 Overview
               </Link>
 
@@ -290,7 +480,7 @@ export default function AppShell({
             </div>
           </header>
 
-          <main className="w-full flex-1 p-4 sm:p-6">
+          <main className="w-full flex-1 px-4 py-4 sm:px-6 sm:py-4">
             <div className="animate-panel mx-auto w-full max-w-[1260px]">
               {children}
             </div>

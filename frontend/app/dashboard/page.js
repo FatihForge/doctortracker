@@ -132,22 +132,28 @@ export default function DashboardPage() {
   return (
     <AppShell title="Overview" sectionLabel="Northside Registry">
       <div className="space-y-5">
-        {/* Editorial Greeting Header */}
-        <div className="flex flex-col gap-4 xl:flex-row xl:items-end xl:justify-between">
+        {/* Editorial Greeting Header with inline Date Filter matching dashboard.png */}
+        <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div>
-            <h2 className="text-[28px] leading-tight tracking-tight text-[#141c19] sm:text-[32px]">
-              <span className="font-normal text-[#596661]">{greeting},</span>{' '}
-              <span className="font-semibold text-[#141c19]">
+            <h2 className="text-[26px] leading-tight tracking-tight text-[#0f1715] sm:text-[30px]">
+              <span className="font-normal text-[#3f4d47]">{greeting},</span>{' '}
+              <span className="font-bold text-[#0f1715]">
                 {admin?.name?.split(' ')[0] || 'Admin'}
               </span>
             </h2>
-            <p className="mt-1 text-[13px] text-[#86938e]">
+            <p className="mt-0.5 text-[13px] text-[#5c6b65]">
               {todayLabel ? `${todayLabel} · ` : ''}
               {totalDoctors} doctors registered · {totalPatients} patients tracked
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
+            <DateRangeFilter
+              startDate={startDate}
+              endDate={endDate}
+              onApply={handleDateRangeApply}
+            />
+
             <button
               type="button"
               onClick={() =>
@@ -157,10 +163,10 @@ export default function DashboardPage() {
                 })
               }
               disabled={loading}
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 text-[13px] font-medium text-[#141c19] shadow-[0_1px_2px_rgba(20,28,25,0.03)] transition hover:bg-[#f4f5f1] disabled:opacity-60"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#cfd7d1] bg-white px-3 text-[13px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.04)] transition hover:bg-[#e3f1ec] disabled:opacity-60"
             >
               <RefreshCw
-                className={`h-3.5 w-3.5 text-[#596661] ${
+                className={`h-3.5 w-3.5 text-[#3f4d47] ${
                   loading ? 'animate-spin' : ''
                 }`}
               />
@@ -169,21 +175,12 @@ export default function DashboardPage() {
 
             <Link
               href="/doctors"
-              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#0d5248] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#09473e] px-4 text-[13px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
             >
               <Plus className="h-4 w-4" />
               Add doctor
             </Link>
           </div>
-        </div>
-
-        {/* Signature MediCore Segmented Date Control */}
-        <div>
-          <DateRangeFilter
-            startDate={startDate}
-            endDate={endDate}
-            onApply={handleDateRangeApply}
-          />
         </div>
 
         {error && (

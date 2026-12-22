@@ -1,12 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRightLeft,
+  ChevronDown,
   Eye,
   Pencil,
+  RotateCcw,
   Search,
+  SlidersHorizontal,
   Stethoscope,
   Trash2,
   Users,
@@ -173,7 +176,12 @@ export default function PatientsPage() {
     fetchPatients(1, {});
   }
 
-  function openEditModal(patient) {
+  function toggleInlineEdit(patient) {
+    if (editingPatient?._id === patient._id) {
+      setEditingPatient(null);
+      setEditError('');
+      return;
+    }
     setEditingPatient(patient);
     setEditForm({
       name: patient.name || '',
@@ -267,36 +275,40 @@ export default function PatientsPage() {
     }
   }
 
+  const hasActiveFilters = Boolean(
+    search.trim() || condition.trim() || doctorIdFilter || startDate || endDate
+  );
+
   return (
     <AppShell
       title="Patients"
       sectionLabel="Patient care"
     >
-      <div className="space-y-5">
-        {/* Editorial Count Header matching MediCore patients.png */}
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h2 className="text-[28px] leading-tight tracking-tight text-[#141c19] sm:text-[32px]">
-              <span className="font-semibold tabular-nums">
+      <div className="space-y-3">
+        {/* Editorial Count Header + compact spacing */}
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h2 className="text-[24px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
+              <span className="font-bold tabular-nums">
                 {pagination?.total ?? patients.length}
               </span>{' '}
-              <span className="font-normal text-[#7c8883]">patients</span>
+              <span className="font-normal text-[#5c6b65]">patients</span>
             </h2>
-            <p className="mt-1 text-[13px] text-[#86938e]">
-              One record per patient across every doctor and medical condition.
+            <p className="text-[12.5px] text-[#5c6b65]">
+              One record per person across every doctor and condition.
             </p>
           </div>
           <Link
             href="/doctors"
-            className="inline-flex h-9 items-center justify-center gap-1.5 rounded-xl bg-[#0d5248] px-4 text-[13px] font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36]"
+            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#09473e] px-3.5 text-[13px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
           >
-            <Stethoscope className="h-4 w-4" />
+            <Stethoscope className="h-3.5 w-3.5" />
             <span>Add via doctor</span>
           </Link>
         </div>
 
         {successMsg && (
-          <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">
             <span>{successMsg}</span>
             <button
               type="button"
@@ -308,62 +320,9 @@ export default function PatientsPage() {
           </div>
         )}
 
-        {/* Search & Filters */}
-        <form
-          onSubmit={handleFilterSubmit}
-          className="rounded-2xl border border-[#e6e8e4] bg-white p-4"
-        >
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
-            <div className="relative lg:col-span-2">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#87928e]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search patient name or condition..."
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] py-2 pl-9 pr-3 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <input
-              type="text"
-              value={condition}
-              onChange={(e) => setCondition(e.target.value)}
-              placeholder="Filter condition"
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-            />
-
-            <select
-              value={doctorIdFilter}
-              onChange={(e) => setDoctorIdFilter(e.target.value)}
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm text-[#161e1c] outline-none focus:border-[#0e4d45] focus:bg-white"
-            >
-              <option value="">All Doctors</option>
-              {doctors.map((doc) => (
-                <option key={doc._id} value={doc._id}>
-                  {doc.name}
-                </option>
-              ))}
-            </select>
-
-            <div className="flex gap-2">
-              <button
-                type="submit"
-                className="flex-1 rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-medium text-white transition hover:bg-[#0a3b35]"
-              >
-                Apply
-              </button>
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-sm font-medium text-[#5c6864] transition hover:bg-[#f4f5f2]"
-              >
-                Reset
-              </button>
-            </div>
-          </div>
-
-          <div className="mt-3">
+        {/* Unboxed Single-Row MediCore Toolbar */}
+        <form onSubmit={handleFilterSubmit} className="w-full">
+          <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between xl:gap-3">
             <DateRangeFilter
               startDate={startDate}
               endDate={endDate}
@@ -380,6 +339,86 @@ export default function PatientsPage() {
                 });
               }}
             />
+
+            <div className="grid grid-cols-1 gap-2 sm:flex sm:flex-wrap sm:items-center xl:shrink-0 xl:flex-nowrap">
+              <div className="relative min-w-0 sm:w-[155px] xl:w-[150px] 2xl:w-[180px]">
+                <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search patient..."
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-3 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                />
+              </div>
+
+              <div className="relative min-w-0 sm:w-[125px] xl:w-[118px] 2xl:w-[140px]">
+                <SlidersHorizontal className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={condition}
+                  onChange={(e) => setCondition(e.target.value)}
+                  placeholder="Condition"
+                  className="h-8.5 w-full rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-2.5 text-[12.5px] font-medium text-[#0f1715] placeholder:font-normal placeholder:text-[#7c8a85] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition focus:border-[#09473e]"
+                />
+              </div>
+
+              <div className="relative min-w-0 sm:w-[155px] xl:w-[155px] 2xl:w-[185px]">
+                <Stethoscope className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+                <select
+                  value={doctorIdFilter}
+                  title={
+                    doctors.find((d) => d._id === doctorIdFilter)?.name ||
+                    'Filter by doctor'
+                  }
+                  onChange={(e) => {
+                    const nextDoc = e.target.value;
+                    setDoctorIdFilter(nextDoc);
+                    setPage(1);
+                    fetchPatients(1, {
+                      search,
+                      condition,
+                      doctorIdFilter: nextDoc,
+                      startDate,
+                      endDate,
+                    });
+                  }}
+                  className="h-8.5 w-full appearance-none truncate rounded-[10px] border border-[#cfd7d1] bg-white pl-8 pr-7 text-[12.5px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.03)] outline-none transition hover:bg-[#f0f4f1] focus:border-[#09473e]"
+                >
+                  <option value="">Doctor</option>
+                  {doctors.map((doc) => (
+                    <option key={doc._id} value={doc._id}>
+                      {doc.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
+              </div>
+
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="submit"
+                  className="inline-flex h-8.5 flex-1 shrink-0 items-center justify-center whitespace-nowrap rounded-[10px] border border-[#cfd7d1] bg-white px-3 text-[12.5px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.03)] transition hover:bg-[#f0f4f1] sm:flex-initial"
+                >
+                  Filter
+                </button>
+
+                <button
+                  type="button"
+                  onClick={handleResetFilters}
+                  disabled={!hasActiveFilters}
+                  title="Reset filters"
+                  aria-label="Reset filters"
+                  className={`inline-flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-[10px] border transition ${
+                    hasActiveFilters
+                      ? 'border-[#cfd7d1] bg-white text-[#3f4d47] hover:bg-[#dfe6e1] hover:text-[#0f1715]'
+                      : 'cursor-not-allowed border-transparent bg-transparent text-[#86938e]/50'
+                  }`}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
           </div>
         </form>
 
@@ -390,164 +429,434 @@ export default function PatientsPage() {
         )}
 
         {/* Patients List */}
-        <div className="overflow-hidden rounded-2xl border border-[#e6e8e4] bg-white">
+        <div className="medicore-card overflow-hidden rounded-[18px]">
           {loading ? (
-            <div className="p-10 text-center text-sm text-[#5c6864]">
+            <div className="p-10 text-center text-sm text-[#596661]">
               Loading patients...
             </div>
           ) : patients.length === 0 ? (
             <div className="p-10 text-center">
-              <Users className="mx-auto h-8 w-8 text-[#87928e]" />
-              <p className="mt-2 text-sm font-medium text-[#161e1c]">
+              <Users className="mx-auto h-8 w-8 text-[#86938e]" />
+              <p className="mt-2 text-sm font-medium text-[#141c19]">
                 No patients found
               </p>
-              <p className="mt-1 text-xs text-[#5c6864]">
+              <p className="mt-1 text-xs text-[#86938e]">
                 Try adjusting your search or add patients under a doctor on the
                 Doctors page.
               </p>
             </div>
           ) : (
             <>
-              {/* Desktop Table */}
+              {/* Balanced Desktop Table with Inline Expandable Edit Row */}
               <div className="hidden overflow-x-auto md:block">
-                <table className="w-full text-left text-[13.5px]">
+                <table className="w-full table-fixed text-left text-[13px]">
                   <thead className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[12px] font-medium text-[#86938e]">
                     <tr>
-                      <th className="px-5 py-3">Patient</th>
-                      <th className="px-5 py-3">Age / Blood</th>
-                      <th className="px-5 py-3">Contact &amp; address</th>
-                      <th className="px-5 py-3">Condition</th>
-                      <th className="px-5 py-3">Primary doctor</th>
-                      <th className="px-5 py-3 text-right">Actions</th>
+                      <th className="w-[22%] px-4 py-3">Patient</th>
+                      <th className="w-[12%] px-4 py-3">Age / Blood</th>
+                      <th className="w-[20%] px-4 py-3">Contact &amp; address</th>
+                      <th className="w-[15%] px-4 py-3">Condition</th>
+                      <th className="w-[17%] px-4 py-3">Primary doctor</th>
+                      <th className="w-[14%] px-4 py-3 text-right">Actions</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-[#f0f2ed]">
-                    {patients.map((pat) => (
-                      <tr key={pat._id} className="transition hover:bg-[#eef6f4]">
-                        <td className="px-5 py-3.5">
-                          <Link
-                            href={`/patients/${pat._id}`}
-                            className="group flex items-center gap-3"
+                    {patients.map((pat) => {
+                      const isExpanded = editingPatient?._id === pat._id;
+                      return (
+                        <Fragment key={pat._id}>
+                          <tr
+                            className={`transition ${
+                              isExpanded
+                                ? 'bg-[#eef6f4]'
+                                : 'hover:bg-[#eef6f4]/80'
+                            }`}
                           >
-                            {pat.photo ? (
-                              // eslint-disable-next-line @next/next/no-img-element
-                              <img
-                                src={pat.photo}
-                                alt={pat.name}
-                                className="h-9 w-9 shrink-0 rounded-full object-cover ring-1 ring-black/5"
-                              />
-                            ) : (
-                              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-xs font-semibold text-[#0d5248]">
-                                {pat.name.slice(0, 2).toUpperCase()}
+                            <td className="px-4 py-3">
+                              <Link
+                                href={`/patients/${pat._id}`}
+                                className="group flex min-w-0 items-center gap-2.5"
+                              >
+                                {pat.photo ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={pat.photo}
+                                    alt={pat.name}
+                                    className="h-9 w-9 shrink-0 rounded-full object-cover object-top ring-1 ring-black/5"
+                                  />
+                                ) : (
+                                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-xs font-semibold text-[#0d5248]">
+                                    {pat.name.slice(0, 2).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
+                                    {pat.name}
+                                  </div>
+                                  <div className="truncate text-[11px] text-[#86938e]">
+                                    {new Date(pat.createdAt).toLocaleDateString()}
+                                  </div>
+                                </div>
+                              </Link>
+                            </td>
+
+                            <td className="px-4 py-3 text-[12px] text-[#596661]">
+                              <div className="truncate tabular-nums">
+                                {pat.age !== undefined ? `${pat.age}y` : '—'}
+                                {pat.gender ? ` · ${pat.gender}` : ''}
                               </div>
-                            )}
-                            <div>
-                              <div className="font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
-                                {pat.name}
+                              {pat.bloodGroup && (
+                                <span className="mt-0.5 inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[10.5px] font-semibold text-[#b42318]">
+                                  {pat.bloodGroup}
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="px-4 py-3 text-[12px] text-[#596661]">
+                              <div className="truncate tabular-nums">
+                                {pat.phone || '—'}
                               </div>
-                              <div className="text-[11.5px] text-[#86938e]">
-                                Added{' '}
-                                {new Date(pat.createdAt).toLocaleDateString()}
+                              <div
+                                className="truncate text-[11px] text-[#86938e]"
+                                title={pat.address}
+                              >
+                                {pat.address || '—'}
                               </div>
-                            </div>
-                          </Link>
-                        </td>
-                        <td className="px-5 py-3.5 text-[12.5px] text-[#596661]">
-                          <div className="tabular-nums">
-                            {pat.age !== undefined ? `${pat.age} yrs` : '—'}
-                            {pat.gender ? ` · ${pat.gender}` : ''}
-                          </div>
-                          {pat.bloodGroup && (
-                            <span className="mt-0.5 inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[11px] font-semibold text-[#b42318]">
-                              {pat.bloodGroup}
-                            </span>
-                          )}
-                        </td>
-                        <td className="px-5 py-3.5 text-[12.5px] text-[#596661]">
-                          <div className="tabular-nums">{pat.phone || '—'}</div>
-                          <div
-                            className="max-w-[180px] truncate text-[11.5px] text-[#86938e]"
-                            title={pat.address}
-                          >
-                            {pat.address || '—'}
-                          </div>
-                          {pat.email && (
-                            <div className="text-[11.5px] text-[#86938e]">
-                              {pat.email}
-                            </div>
-                          )}
-                        </td>
-                        <td className="px-5 py-3.5">
-                          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#fef4e0] px-2.5 py-0.5 text-[12px] font-medium text-[#a16207]">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
-                            {pat.condition}
-                          </span>
-                        </td>
-                        <td className="px-5 py-3.5 text-[#596661]">
-                          {pat.doctorId ? (
-                            <Link
-                              href={`/doctors/${pat.doctorId._id}`}
-                              className="group flex items-center gap-2"
-                            >
-                              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0d5248] text-[10px] font-semibold text-white">
-                                {pat.doctorId.name
-                                  .replace(/^Dr\.?\s*/i, '')
-                                  .slice(0, 2)
-                                  .toUpperCase()}
+                            </td>
+
+                            <td className="px-4 py-3">
+                              <span
+                                className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#fef4e0] px-2.5 py-0.5 text-[11.5px] font-medium text-[#a16207]"
+                                title={pat.condition}
+                              >
+                                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" />
+                                <span className="truncate">{pat.condition}</span>
                               </span>
-                              <div className="min-w-0">
-                                <div className="truncate text-[13px] font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
-                                  {pat.doctorId.name}
-                                </div>
-                                <div className="truncate text-[11px] text-[#86938e]">
-                                  {pat.doctorId.specialization}
-                                </div>
+                            </td>
+
+                            <td className="px-4 py-3">
+                              {pat.doctorId ? (
+                                <Link
+                                  href={`/doctors/${pat.doctorId._id}`}
+                                  className="group flex min-w-0 items-center gap-2"
+                                >
+                                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#0d5248] text-[9.5px] font-semibold text-white">
+                                    {pat.doctorId.name
+                                      .replace(/^Prof\.?\s*/i, '')
+                                      .replace(/^Dr\.?\s*/i, '')
+                                      .slice(0, 2)
+                                      .toUpperCase()}
+                                  </span>
+                                  <div className="min-w-0">
+                                    <div className="truncate text-[12.5px] font-medium text-[#141c19] group-hover:text-[#0d5248] group-hover:underline">
+                                      {pat.doctorId.name}
+                                    </div>
+                                    <div className="truncate text-[10.5px] text-[#86938e]">
+                                      {pat.doctorId.specialization}
+                                    </div>
+                                  </div>
+                                </Link>
+                              ) : (
+                                <span className="text-xs text-[#86938e]">
+                                  Unassigned
+                                </span>
+                              )}
+                            </td>
+
+                            <td className="px-4 py-3 text-right">
+                              <div className="inline-flex items-center justify-end gap-1">
+                                <Link
+                                  href={`/patients/${pat._id}`}
+                                  title="View profile"
+                                  aria-label={`View ${pat.name}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#596661] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
+                                >
+                                  <Eye className="h-3.5 w-3.5" />
+                                </Link>
+                                <button
+                                  type="button"
+                                  onClick={() => toggleInlineEdit(pat)}
+                                  title={isExpanded ? 'Close edit' : 'Edit patient'}
+                                  aria-label={`Edit ${pat.name}`}
+                                  className={`inline-flex h-8 w-8 items-center justify-center rounded-lg border transition ${
+                                    isExpanded
+                                      ? 'border-[#0d5248] bg-[#0d5248] text-white'
+                                      : 'border-[#e5e8e2] bg-white text-[#596661] hover:border-[#0d5248]/40 hover:text-[#0d5248]'
+                                  }`}
+                                >
+                                  <Pencil className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => openReassignModal(pat)}
+                                  title="Reassign doctor"
+                                  aria-label={`Reassign ${pat.name}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-[#e5e8e2] bg-white text-[#596661] transition hover:border-[#0d5248]/40 hover:text-[#0d5248]"
+                                >
+                                  <ArrowRightLeft className="h-3.5 w-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setDeleteError('');
+                                    setPatientToDelete(pat);
+                                  }}
+                                  title="Delete patient"
+                                  aria-label={`Delete ${pat.name}`}
+                                  className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:bg-red-50"
+                                >
+                                  <Trash2 className="h-3.5 w-3.5" />
+                                </button>
                               </div>
-                            </Link>
-                          ) : (
-                            'Unassigned'
+                            </td>
+                          </tr>
+
+                          {isExpanded && (
+                            <tr className="bg-[#f8faf8]">
+                              <td colSpan={6} className="px-5 py-5">
+                                <form
+                                  onSubmit={handleSaveEdit}
+                                  className="space-y-4 rounded-2xl border border-[#dce6df] bg-white p-5 shadow-xs"
+                                >
+                                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#ecefe9] pb-3">
+                                    <div>
+                                      <h3 className="text-[14px] font-semibold text-[#141c19]">
+                                        Edit {pat.name}
+                                      </h3>
+                                      <p className="text-[11.5px] text-[#86938e]">
+                                        Update details below and save to collapse
+                                      </p>
+                                    </div>
+                                    <div className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        onClick={() => setEditingPatient(null)}
+                                        disabled={savingEdit}
+                                        className="rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-1.5 text-xs font-medium text-[#141c19] hover:bg-[#f4f5f1]"
+                                      >
+                                        Cancel
+                                      </button>
+                                      <button
+                                        type="submit"
+                                        disabled={savingEdit}
+                                        className="rounded-xl bg-[#0d5248] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#093e36] disabled:opacity-60"
+                                      >
+                                        {savingEdit ? 'Saving...' : 'Save changes'}
+                                      </button>
+                                    </div>
+                                  </div>
+
+                                  {editError && (
+                                    <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2 text-xs text-red-700">
+                                      {editError}
+                                    </div>
+                                  )}
+
+                                  <ImageUpload
+                                    value={editForm.photo}
+                                    onChange={(url) =>
+                                      setEditForm((prev) => ({
+                                        ...prev,
+                                        photo: url,
+                                      }))
+                                    }
+                                    fallbackText={editForm.name || 'PT'}
+                                    label="Patient photo (optional)"
+                                  />
+
+                                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Name <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="text"
+                                        required
+                                        value={editForm.name}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            name: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Condition{' '}
+                                        <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="text"
+                                        required
+                                        value={editForm.condition}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            condition: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Mobile{' '}
+                                        <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="tel"
+                                        inputMode="numeric"
+                                        required
+                                        maxLength={16}
+                                        pattern={PHONE_PATTERN}
+                                        value={editForm.phone}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            phone: sanitizePhoneInput(
+                                              e.target.value
+                                            ),
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Age <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="number"
+                                        required
+                                        min={0}
+                                        max={150}
+                                        value={editForm.age}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            age: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Gender
+                                      </label>
+                                      <select
+                                        value={editForm.gender}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            gender: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      >
+                                        <option value="">Not specified</option>
+                                        {GENDERS.map((g) => (
+                                          <option key={g} value={g}>
+                                            {g}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Blood group
+                                      </label>
+                                      <select
+                                        value={editForm.bloodGroup}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            bloodGroup: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      >
+                                        <option value="">Not specified</option>
+                                        {BLOOD_GROUPS.map((bg) => (
+                                          <option key={bg} value={bg}>
+                                            {bg}
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Email
+                                      </label>
+                                      <input
+                                        type="email"
+                                        value={editForm.email}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            email: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+
+                                    <div>
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Assigned doctor
+                                      </label>
+                                      <select
+                                        value={editForm.doctorId}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            doctorId: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      >
+                                        {doctors.map((doc) => (
+                                          <option key={doc._id} value={doc._id}>
+                                            {doc.name} ({doc.specialization})
+                                          </option>
+                                        ))}
+                                      </select>
+                                    </div>
+
+                                    <div className="sm:col-span-2 lg:col-span-4">
+                                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                                        Address{' '}
+                                        <span className="text-red-500">*</span>
+                                      </label>
+                                      <input
+                                        type="text"
+                                        required
+                                        value={editForm.address}
+                                        onChange={(e) =>
+                                          setEditForm({
+                                            ...editForm,
+                                            address: e.target.value,
+                                          })
+                                        }
+                                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3 py-2 text-xs outline-none focus:border-[#0d5248] focus:bg-white"
+                                      />
+                                    </div>
+                                  </div>
+                                </form>
+                              </td>
+                            </tr>
                           )}
-                        </td>
-                        <td className="px-5 py-4 text-right">
-                          <div className="inline-flex items-center gap-1.5">
-                            <Link
-                              href={`/patients/${pat._id}`}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                            >
-                              <Eye className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              View
-                            </Link>
-                            <button
-                              type="button"
-                              onClick={() => openEditModal(pat)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                            >
-                              <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              Edit
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => openReassignModal(pat)}
-                              className="inline-flex items-center gap-1 rounded-lg border border-[#e6e8e4] bg-white px-2.5 py-1.5 text-xs font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                            >
-                              <ArrowRightLeft className="h-3.5 w-3.5 text-[#0e4d45]" />
-                              Reassign
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setDeleteError('');
-                                setPatientToDelete(pat);
-                              }}
-                              className="inline-flex items-center rounded-lg border border-red-200 bg-white p-1.5 text-red-600 transition hover:bg-red-50"
-                              aria-label={`Delete ${pat.name}`}
-                            >
-                              <Trash2 className="h-3.5 w-3.5" />
-                            </button>
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
+                        </Fragment>
+                      );
+                    })}
                   </tbody>
                 </table>
               </div>
@@ -606,11 +915,11 @@ export default function PatientsPage() {
                     <div className="flex gap-2 pt-1">
                       <button
                         type="button"
-                        onClick={() => openEditModal(pat)}
+                        onClick={() => toggleInlineEdit(pat)}
                         className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
                       >
                         <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
-                        Edit
+                        {editingPatient?._id === pat._id ? 'Close' : 'Edit'}
                       </button>
                       <button
                         type="button"
@@ -631,6 +940,109 @@ export default function PatientsPage() {
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
                     </div>
+
+                    {editingPatient?._id === pat._id && (
+                      <form
+                        onSubmit={handleSaveEdit}
+                        className="mt-3 space-y-3 rounded-xl border border-[#dce6df] bg-[#f8faf8] p-3.5"
+                      >
+                        {editError && (
+                          <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+                            {editError}
+                          </div>
+                        )}
+                        <ImageUpload
+                          value={editForm.photo}
+                          onChange={(url) =>
+                            setEditForm((prev) => ({ ...prev, photo: url }))
+                          }
+                          fallbackText={editForm.name || 'PT'}
+                          label="Photo"
+                        />
+                        <div className="grid grid-cols-1 gap-2.5">
+                          <input
+                            type="text"
+                            required
+                            value={editForm.name}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, name: e.target.value })
+                            }
+                            placeholder="Patient name *"
+                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                          />
+                          <input
+                            type="text"
+                            required
+                            value={editForm.condition}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                condition: e.target.value,
+                              })
+                            }
+                            placeholder="Condition *"
+                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                          />
+                          <input
+                            type="tel"
+                            inputMode="numeric"
+                            required
+                            maxLength={16}
+                            pattern={PHONE_PATTERN}
+                            value={editForm.phone}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                phone: sanitizePhoneInput(e.target.value),
+                              })
+                            }
+                            placeholder="Mobile *"
+                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                          />
+                          <input
+                            type="number"
+                            required
+                            min={0}
+                            max={150}
+                            value={editForm.age}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, age: e.target.value })
+                            }
+                            placeholder="Age *"
+                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                          />
+                          <input
+                            type="text"
+                            required
+                            value={editForm.address}
+                            onChange={(e) =>
+                              setEditForm({
+                                ...editForm,
+                                address: e.target.value,
+                              })
+                            }
+                            placeholder="Address *"
+                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                          />
+                        </div>
+                        <div className="flex justify-end gap-2 pt-1">
+                          <button
+                            type="button"
+                            onClick={() => setEditingPatient(null)}
+                            className="rounded-lg border border-[#e5e8e2] bg-white px-3 py-1.5 text-xs font-medium text-[#141c19]"
+                          >
+                            Cancel
+                          </button>
+                          <button
+                            type="submit"
+                            disabled={savingEdit}
+                            className="rounded-lg bg-[#0d5248] px-3.5 py-1.5 text-xs font-semibold text-white"
+                          >
+                            {savingEdit ? 'Saving...' : 'Save'}
+                          </button>
+                        </div>
+                      </form>
+                    )}
                   </div>
                 ))}
               </div>
@@ -643,209 +1055,6 @@ export default function PatientsPage() {
           />
         </div>
       </div>
-
-      {/* Edit Patient Modal */}
-      <Modal
-        open={Boolean(editingPatient)}
-        onClose={() => setEditingPatient(null)}
-        title="Edit Patient"
-        subtitle="Update patient details"
-      >
-        <form onSubmit={handleSaveEdit} className="space-y-4">
-          {editError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-              {editError}
-            </div>
-          )}
-
-          <ImageUpload
-            value={editForm.photo}
-            onChange={(url) =>
-              setEditForm((prev) => ({ ...prev, photo: url }))
-            }
-            fallbackText={editForm.name || 'PT'}
-            label="Patient Photo (optional)"
-          />
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Patient Name <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={editForm.name}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, name: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Condition <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={editForm.condition}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, condition: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Mobile Number <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                inputMode="numeric"
-                required
-                maxLength={16}
-                pattern={PHONE_PATTERN}
-                title="10 to 15 digits (optional leading +)"
-                value={editForm.phone}
-                onChange={(e) =>
-                  setEditForm({
-                    ...editForm,
-                    phone: sanitizePhoneInput(e.target.value),
-                  })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Age <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="number"
-                required
-                min={0}
-                max={150}
-                value={editForm.age}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, age: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-              Address <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={editForm.address}
-              onChange={(e) =>
-                setEditForm({ ...editForm, address: e.target.value })
-              }
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Gender
-              </label>
-              <select
-                value={editForm.gender}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, gender: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              >
-                <option value="">Not specified</option>
-                {GENDERS.map((g) => (
-                  <option key={g} value={g}>
-                    {g}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Blood Group
-              </label>
-              <select
-                value={editForm.bloodGroup}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, bloodGroup: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              >
-                <option value="">Not specified</option>
-                {BLOOD_GROUPS.map((bg) => (
-                  <option key={bg} value={bg}>
-                    {bg}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Email
-              </label>
-              <input
-                type="email"
-                value={editForm.email}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, email: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-              Assigned Doctor
-            </label>
-            <select
-              value={editForm.doctorId}
-              onChange={(e) =>
-                setEditForm({ ...editForm, doctorId: e.target.value })
-              }
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-            >
-              {doctors.map((doc) => (
-                <option key={doc._id} value={doc._id}>
-                  {doc.name} ({doc.specialization})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setEditingPatient(null)}
-              className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={savingEdit}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
-            >
-              {savingEdit ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </Modal>
 
       {/* Reassign Doctor Modal */}
       <Modal

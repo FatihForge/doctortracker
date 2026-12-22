@@ -52,6 +52,7 @@ async function getDoctors(req, res, next) {
         { name: regex },
         { specialization: regex },
         { hospital: regex },
+        { phone: regex },
         { email: regex },
       ];
     }

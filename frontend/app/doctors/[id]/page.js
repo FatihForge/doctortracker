@@ -17,7 +17,6 @@ import {
 import AppShell from '@/components/AppShell';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import ImageUpload from '@/components/ImageUpload';
-import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
 import {
@@ -71,8 +70,8 @@ function DoctorProfileContent() {
   const [addingPatient, setAddingPatient] = useState(false);
   const [addPatientError, setAddPatientError] = useState('');
 
-  // Edit doctor modal
-  const [editOpen, setEditOpen] = useState(false);
+  // Inline Edit doctor state
+  const [isEditing, setIsEditing] = useState(false);
   const [editForm, setEditForm] = useState({
     name: '',
     specialization: '',
@@ -147,7 +146,7 @@ function DoctorProfileContent() {
     };
   }, [id]);
 
-  function openEditModal() {
+  function startEditing() {
     if (!doctor) return;
     setEditForm({
       name: doctor.name || '',
@@ -158,7 +157,12 @@ function DoctorProfileContent() {
       photo: doctor.photo || '',
     });
     setEditError('');
-    setEditOpen(true);
+    setIsEditing(true);
+  }
+
+  function cancelEditing() {
+    setEditError('');
+    setIsEditing(false);
   }
 
   async function handleSaveDoctor(event) {
@@ -168,7 +172,7 @@ function DoctorProfileContent() {
     try {
       const data = await updateDoctor(id, editForm);
       setDoctor(data.doctor);
-      setEditOpen(false);
+      setIsEditing(false);
       setSuccessMsg('Doctor profile updated successfully.');
     } catch (err) {
       setEditError(getErrorMessage(err, 'Failed to update doctor'));
@@ -291,76 +295,211 @@ function DoctorProfileContent() {
           </div>
         ) : (
           <>
-            {/* Doctor Full Profile Card */}
-            <section className="rounded-2xl border border-[#e6e8e4] bg-white p-6">
-              <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  {doctor.photo ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={doctor.photo}
-                      alt={doctor.name}
-                      className="h-20 w-20 shrink-0 rounded-2xl border border-[#e6e8e4] object-cover"
-                    />
-                  ) : (
-                    <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#0e4d45] text-2xl font-semibold text-white">
-                      {initials}
+            {/* Doctor Full Profile Card (with inline Edit mode — no popup) */}
+            <section className="medicore-card rounded-[18px] p-6">
+              {isEditing ? (
+                <form onSubmit={handleSaveDoctor} className="space-y-5">
+                  <div className="flex flex-col justify-between gap-3 border-b border-[#ecefe9] pb-4 sm:flex-row sm:items-center">
+                    <div>
+                      <h2 className="text-lg font-semibold text-[#141c19]">
+                        Edit Doctor Details
+                      </h2>
+                      <p className="text-xs text-[#86938e]">
+                        Update fields below and click Save changes
+                      </p>
+                    </div>
+                    <div className="flex gap-2">
+                      <button
+                        type="button"
+                        onClick={cancelEditing}
+                        disabled={savingDoctor}
+                        className="rounded-xl border border-[#e5e8e2] bg-white px-4 py-2 text-sm font-medium text-[#141c19] transition hover:bg-[#f4f5f1] disabled:opacity-60"
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        type="submit"
+                        disabled={savingDoctor}
+                        className="rounded-xl bg-[#0d5248] px-4 py-2 text-sm font-semibold text-white shadow-[0_1px_2px_rgba(13,82,72,0.2)] transition hover:bg-[#093e36] disabled:opacity-60"
+                      >
+                        {savingDoctor ? 'Saving...' : 'Save changes'}
+                      </button>
+                    </div>
+                  </div>
+
+                  {editError && (
+                    <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+                      {editError}
                     </div>
                   )}
 
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2.5">
-                      <h2 className="text-xl font-semibold text-[#161e1c]">
-                        {doctor.name}
-                      </h2>
-                      <span className="inline-flex rounded-full bg-[#e8f4f0] px-3 py-0.5 text-xs font-semibold text-[#0e4d45]">
-                        {doctor.specialization}
-                      </span>
+                  <ImageUpload
+                    value={editForm.photo}
+                    onChange={(url) =>
+                      setEditForm((prev) => ({ ...prev, photo: url }))
+                    }
+                    fallbackText={editForm.name || 'DR'}
+                    label="Doctor Photo (optional)"
+                  />
+
+                  <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                        Name <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editForm.name}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, name: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3.5 py-2 text-sm text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
+                      />
                     </div>
 
-                    <div className="mt-2.5 grid grid-cols-1 gap-2 text-sm text-[#5c6864] sm:grid-cols-2">
-                      <p className="flex items-center gap-2">
-                        <Building2 className="h-4 w-4 text-[#0e4d45]" />
-                        {doctor.hospital}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Phone className="h-4 w-4 text-[#0e4d45]" />
-                        {doctor.phone}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Mail className="h-4 w-4 text-[#0e4d45]" />
-                        {doctor.email}
-                      </p>
-                      <p className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-[#0e4d45]" />
-                        Joined {new Date(doctor.createdAt).toLocaleDateString()}
-                      </p>
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                        Specialization <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editForm.specialization}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            specialization: e.target.value,
+                          })
+                        }
+                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3.5 py-2 text-sm text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                        Hospital <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={editForm.hospital}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, hospital: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3.5 py-2 text-sm text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                        Phone <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="tel"
+                        inputMode="numeric"
+                        required
+                        maxLength={16}
+                        pattern={PHONE_PATTERN}
+                        title="10 to 15 digits (optional leading +)"
+                        value={editForm.phone}
+                        onChange={(e) =>
+                          setEditForm({
+                            ...editForm,
+                            phone: sanitizePhoneInput(e.target.value),
+                          })
+                        }
+                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3.5 py-2 text-sm text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
+                      />
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label className="mb-1 block text-xs font-medium text-[#596661]">
+                        Email <span className="text-red-500">*</span>
+                      </label>
+                      <input
+                        type="email"
+                        required
+                        value={editForm.email}
+                        onChange={(e) =>
+                          setEditForm({ ...editForm, email: e.target.value })
+                        }
+                        className="w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] px-3.5 py-2 text-sm text-[#141c19] outline-none focus:border-[#0d5248] focus:bg-white"
+                      />
                     </div>
                   </div>
-                </div>
+                </form>
+              ) : (
+                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                    {doctor.photo ? (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={doctor.photo}
+                        alt={doctor.name}
+                        className="h-20 w-20 shrink-0 rounded-2xl border border-[#e5e8e2] object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#0d5248] text-2xl font-semibold text-white">
+                        {initials}
+                      </div>
+                    )}
 
-                <div className="flex shrink-0 gap-2">
-                  <button
-                    type="button"
-                    onClick={openEditModal}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
-                  >
-                    <Pencil className="h-4 w-4 text-[#0e4d45]" />
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeleteDoctorError('');
-                      setDeleteDoctorOpen(true);
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                    Delete
-                  </button>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <h2 className="text-xl font-semibold text-[#141c19]">
+                          {doctor.name}
+                        </h2>
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-3 py-0.5 text-xs font-semibold text-[#176e44]">
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
+                          {doctor.specialization}
+                        </span>
+                      </div>
+
+                      <div className="mt-2.5 grid grid-cols-1 gap-2 text-sm text-[#596661] sm:grid-cols-2">
+                        <p className="flex items-center gap-2">
+                          <Building2 className="h-4 w-4 text-[#0d5248]" />
+                          {doctor.hospital}
+                        </p>
+                        <p className="flex items-center gap-2 tabular-nums">
+                          <Phone className="h-4 w-4 text-[#0d5248]" />
+                          {doctor.phone}
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <Mail className="h-4 w-4 text-[#0d5248]" />
+                          {doctor.email}
+                        </p>
+                        <p className="flex items-center gap-2">
+                          <Calendar className="h-4 w-4 text-[#0d5248]" />
+                          Joined {new Date(doctor.createdAt).toLocaleDateString()}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex shrink-0 gap-2">
+                    <button
+                      type="button"
+                      onClick={startEditing}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-2 text-sm font-medium text-[#141c19] transition hover:bg-[#f4f5f1]"
+                    >
+                      <Pencil className="h-4 w-4 text-[#0d5248]" />
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeleteDoctorError('');
+                        setDeleteDoctorOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Delete
+                    </button>
+                  </div>
                 </div>
-              </div>
+              )}
             </section>
 
             {/* Add Patient Under Doctor */}
@@ -616,130 +755,6 @@ function DoctorProfileContent() {
           </>
         )}
       </div>
-
-      {/* Edit Doctor Modal */}
-      <Modal
-        open={editOpen}
-        onClose={() => setEditOpen(false)}
-        title="Edit Doctor"
-        subtitle="Update practitioner details"
-      >
-        <form onSubmit={handleSaveDoctor} className="space-y-4">
-          {editError && (
-            <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
-              {editError}
-            </div>
-          )}
-
-          <ImageUpload
-            value={editForm.photo}
-            onChange={(url) => setEditForm((prev) => ({ ...prev, photo: url }))}
-            fallbackText={editForm.name || 'DR'}
-            label="Doctor Photo (optional)"
-          />
-
-          <div>
-            <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-              Name <span className="text-red-500">*</span>
-            </label>
-            <input
-              type="text"
-              required
-              value={editForm.name}
-              onChange={(e) =>
-                setEditForm({ ...editForm, name: e.target.value })
-              }
-              className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Specialization <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={editForm.specialization}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, specialization: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Hospital <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="text"
-                required
-                value={editForm.hospital}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, hospital: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Phone <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="tel"
-                inputMode="numeric"
-                required
-                maxLength={16}
-                pattern={PHONE_PATTERN}
-                title="10 to 15 digits (optional leading +)"
-                value={editForm.phone}
-                onChange={(e) =>
-                  setEditForm({
-                    ...editForm,
-                    phone: sanitizePhoneInput(e.target.value),
-                  })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-
-            <div>
-              <label className="mb-1 block text-sm font-medium text-[#161e1c]">
-                Email <span className="text-red-500">*</span>
-              </label>
-              <input
-                type="email"
-                required
-                value={editForm.email}
-                onChange={(e) =>
-                  setEditForm({ ...editForm, email: e.target.value })
-                }
-                className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-            <button
-              type="button"
-              onClick={() => setEditOpen(false)}
-              className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={savingDoctor}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
-            >
-              {savingDoctor ? 'Saving...' : 'Save Changes'}
-            </button>
-          </div>
-        </form>
-      </Modal>
 
       <ConfirmDialog
         open={deleteDoctorOpen}

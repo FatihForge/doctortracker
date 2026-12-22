@@ -1,14 +1,38 @@
-export default function Home() {
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { getCurrentAdmin } from '@/services/authService';
+
+export default function HomePage() {
+  const router = useRouter();
+
+  useEffect(() => {
+    let active = true;
+
+    async function redirect() {
+      try {
+        await getCurrentAdmin();
+        if (active) router.replace('/dashboard');
+      } catch {
+        if (active) router.replace('/login');
+      }
+    }
+
+    redirect();
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center bg-slate-50 px-6 text-center text-slate-900">
-      <div className="max-w-md rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
-        <h1 className="text-2xl font-semibold tracking-tight text-slate-900">
-          Doctor Tracker
-        </h1>
-        <p className="mt-2 text-sm text-slate-600">
-          Frontend application initialized and ready.
-        </p>
+    <div className="flex min-h-screen items-center justify-center bg-[#f7f8f6]">
+      <div className="flex items-center gap-3 rounded-2xl border border-[#e6e8e4] bg-white px-5 py-3.5 shadow-xs">
+        <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#0e4d45] border-t-transparent" />
+        <span className="text-sm font-medium text-[#5c6864]">
+          Loading Doctor Tracker...
+        </span>
       </div>
-    </main>
+    </div>
   );
 }

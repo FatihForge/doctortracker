@@ -151,8 +151,12 @@ function PatientProfileContent() {
     setSuccessMsg('');
     try {
       await reassignPatientDoctor(id, newDoctorId);
-      const fresh = await getPatientById(id);
+      const [fresh, docsRes] = await Promise.all([
+        getPatientById(id),
+        getDoctors({ page: 1, limit: 100 }),
+      ]);
       setPatient(fresh.patient);
+      setDoctors(docsRes.doctors || []);
       setSuccessMsg('Patient reassigned to new doctor.');
     } catch (err) {
       setError(getErrorMessage(err, 'Failed to reassign doctor'));
@@ -436,8 +440,8 @@ function PatientProfileContent() {
                 </form>
               ) : (
                 <>
-                  <div className="flex flex-col justify-between gap-4 border-b border-[#ecefe9] pb-5 sm:flex-row sm:items-start">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                  <div className="flex flex-col items-center justify-between gap-4 border-b border-[#ecefe9] pb-5 text-center sm:flex-row sm:items-start sm:text-left">
+                    <div className="flex flex-col items-center gap-3.5 sm:flex-row sm:items-center sm:gap-4">
                       {patient.photo ? (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img
@@ -455,7 +459,7 @@ function PatientProfileContent() {
                         <h2 className="break-words text-lg font-semibold text-[#141c19] sm:text-xl">
                           {patient.name}
                         </h2>
-                        <div className="mt-1.5 flex flex-wrap gap-2">
+                        <div className="mt-1.5 flex flex-wrap justify-center gap-2 sm:justify-start">
                           {(() => {
                             const condStyle = getConditionStyle(patient.condition);
                             return (
@@ -483,7 +487,7 @@ function PatientProfileContent() {
                       </div>
                     </div>
 
-                    <div className="flex shrink-0 gap-2">
+                    <div className="flex shrink-0 justify-center gap-2 sm:justify-start">
                       <button
                         type="button"
                         onClick={startEditing}
@@ -619,12 +623,34 @@ function PatientProfileContent() {
                   className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
                 >
                   <option value="">Select doctor</option>
-                  {doctors.map((doc) => (
-                    <option key={doc._id} value={doc._id}>
-                      {doc.name} ({doc.specialization})
-                    </option>
-                  ))}
+                  {doctors.map((doc) => {
+                    const count = doc.patientCount ?? 0;
+                    return (
+                      <option key={doc._id} value={doc._id}>
+                        {doc.name} ({doc.specialization}) — {count}{' '}
+                        {count === 1 ? 'patient' : 'patients'}
+                      </option>
+                    );
+                  })}
                 </select>
+                {(() => {
+                  const selectedDoc = doctors.find((d) => d._id === newDoctorId);
+                  if (!selectedDoc) return null;
+                  const count = selectedDoc.patientCount ?? 0;
+                  const isCurrent = selectedDoc._id === patient.doctorId?._id;
+                  return (
+                    <p className="flex items-center justify-between gap-2 rounded-xl border border-[#dce6df] bg-[#f7faf8] px-3 py-2 text-xs text-[#33443e]">
+                      <span className="truncate">
+                        {isCurrent
+                          ? 'Currently assigned doctor'
+                          : 'Pending patients'}
+                      </span>
+                      <span className="inline-flex shrink-0 items-center rounded-full bg-[#e3f4f2] px-2 py-0.5 font-semibold text-[#0b584e] tabular-nums">
+                        {count} {count === 1 ? 'patient' : 'patients'}
+                      </span>
+                    </p>
+                  );
+                })()}
                 <button
                   type="submit"
                   disabled={

@@ -431,23 +431,23 @@ function DoctorProfileContent() {
                   </div>
                 </form>
               ) : (
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start sm:gap-5">
-                  <div className="flex min-w-0 flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
+                <div className="flex flex-col items-center justify-between gap-4 text-center sm:flex-row sm:items-start sm:gap-5 sm:text-left">
+                  <div className="flex min-w-0 flex-col items-center gap-3.5 sm:flex-row sm:items-center sm:gap-4">
                     {doctor.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={doctor.photo}
                         alt={doctor.name}
-                        className="h-16 w-16 shrink-0 rounded-2xl border border-[#e5e8e2] object-cover object-top sm:h-20 sm:w-20"
+                        className="h-20 w-20 shrink-0 rounded-2xl border border-[#e5e8e2] object-cover object-top"
                       />
                     ) : (
-                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#0d5248] text-xl font-semibold text-white sm:h-20 sm:w-20 sm:text-2xl">
+                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#0d5248] text-2xl font-semibold text-white">
                         {initials}
                       </div>
                     )}
 
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                      <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start sm:gap-2.5">
                         <h2 className="break-words text-lg font-semibold text-[#141c19] sm:text-xl">
                           {doctor.name}
                         </h2>
@@ -458,19 +458,19 @@ function DoctorProfileContent() {
                       </div>
 
                       <div className="mt-2.5 grid grid-cols-1 gap-1.5 text-[13px] text-[#33443e] sm:grid-cols-2 sm:gap-2 sm:text-sm">
-                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
-                          <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248] sm:mt-0" />
+                        <p className="flex min-w-0 items-center justify-center gap-2 sm:justify-start">
+                          <Building2 className="h-4 w-4 shrink-0 text-[#0d5248]" />
                           <span className="break-words">{doctor.hospital}</span>
                         </p>
-                        <p className="flex min-w-0 items-center gap-2 tabular-nums">
+                        <p className="flex min-w-0 items-center justify-center gap-2 tabular-nums sm:justify-start">
                           <Phone className="h-4 w-4 shrink-0 text-[#0d5248]" />
                           <span className="break-all">{doctor.phone}</span>
                         </p>
-                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
-                          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248] sm:mt-0" />
+                        <p className="flex min-w-0 items-center justify-center gap-2 sm:justify-start">
+                          <Mail className="h-4 w-4 shrink-0 text-[#0d5248]" />
                           <span className="break-all">{doctor.email}</span>
                         </p>
-                        <p className="flex min-w-0 items-center gap-2">
+                        <p className="flex min-w-0 items-center justify-center gap-2 sm:justify-start">
                           <Calendar className="h-4 w-4 shrink-0 text-[#0d5248]" />
                           <span>Joined {new Date(doctor.createdAt).toLocaleDateString()}</span>
                         </p>
@@ -478,7 +478,7 @@ function DoctorProfileContent() {
                     </div>
                   </div>
 
-                  <div className="flex shrink-0 gap-2">
+                  <div className="flex shrink-0 justify-center gap-2 sm:justify-start">
                     <button
                       type="button"
                       onClick={startEditing}

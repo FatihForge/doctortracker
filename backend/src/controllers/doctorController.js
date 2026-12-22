@@ -79,8 +79,23 @@ async function getDoctors(req, res, next) {
       Doctor.countDocuments(query),
     ]);
 
+    const doctorIds = doctors.map((d) => d._id);
+    const patientCounts = doctorIds.length
+      ? await Patient.aggregate([
+          { $match: { doctorId: { $in: doctorIds } } },
+          { $group: { _id: '$doctorId', count: { $sum: 1 } } },
+        ])
+      : [];
+    const countMap = new Map(
+      patientCounts.map((item) => [String(item._id), item.count])
+    );
+    const doctorsWithCount = doctors.map((doc) => ({
+      ...doc,
+      patientCount: countMap.get(String(doc._id)) || 0,
+    }));
+
     return res.status(200).json({
-      doctors,
+      doctors: doctorsWithCount,
       pagination: {
         total,
         page,

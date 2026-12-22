@@ -368,10 +368,10 @@ export default function AppShell({
         <div className="flex min-h-[calc(100vh-12px)] min-w-0 flex-1 flex-col rounded-[18px] border border-[#cfd7d1] bg-[#f7faf8] shadow-[0_2px_8px_rgba(15,23,21,0.06)] sm:min-h-[calc(100vh-24px)] sm:rounded-[22px]">
           {/* Top Bar — smart hide on scroll down for mobile only */}
           <header
-            className={`sticky top-0 z-30 flex items-center justify-between gap-2 rounded-t-[18px] border-b border-[#d5ddd7] bg-white/95 px-3 backdrop-blur-sm transition-transform duration-250 ease-out motion-reduce:transition-none sm:gap-3 sm:rounded-t-[22px] sm:px-6 ${
+            className={`sticky top-0 z-30 flex h-[56px] items-center justify-between gap-2 rounded-t-[18px] border-b border-[#d5ddd7] bg-white/95 px-3 backdrop-blur-sm transition-transform duration-250 ease-out motion-reduce:transition-none sm:gap-3 sm:rounded-t-[22px] sm:px-6 ${
               subtitle
-                ? 'min-h-[56px] py-1.5 sm:min-h-[60px]'
-                : 'h-[56px] sm:h-[60px]'
+                ? 'lg:h-auto lg:min-h-[60px] lg:py-1.5'
+                : 'lg:h-[60px]'
             } ${
               navHidden ? '-translate-y-full lg:translate-y-0' : 'translate-y-0'
             }`}
@@ -387,15 +387,25 @@ export default function AppShell({
               >
                 <Menu className="h-[18px] w-[18px]" />
               </button>
-              <div className="min-w-0">
-                <p className="truncate text-[10.5px] font-medium leading-tight text-[#4b5c55] sm:text-[11px]">
+              {/* Static Brand Logo on mobile header */}
+              <Link
+                href="/dashboard"
+                className="flex shrink-0 items-center lg:hidden"
+                aria-label="Doctor Tracker home"
+              >
+                <BrandMark className="h-9 w-9" iconClassName="h-5 w-5" />
+              </Link>
+
+              {/* Dynamic page header text on desktop */}
+              <div className="hidden min-w-0 lg:block">
+                <p className="truncate text-[11px] font-medium leading-tight text-[#4b5c55]">
                   {sectionLabel}
                 </p>
-                <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-tight text-[#141c19] sm:text-[17px]">
+                <h1 className="truncate text-[17px] font-semibold leading-tight tracking-tight text-[#141c19]">
                   {title}
                 </h1>
                 {subtitle && (
-                  <p className="truncate text-[11px] leading-tight text-[#33443e] sm:text-[12px]">
+                  <p className="truncate text-[12px] leading-tight text-[#33443e]">
                     {subtitle}
                   </p>
                 )}

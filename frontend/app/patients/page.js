@@ -116,6 +116,15 @@ export default function PatientsPage() {
     }
   }, []);
 
+  const refreshDoctors = useCallback(async () => {
+    try {
+      const data = await getDoctors({ page: 1, limit: 100 });
+      setDoctors(data.doctors || []);
+    } catch {
+      // Non-blocking for patient listing
+    }
+  }, []);
+
   useEffect(() => {
     let active = true;
     async function loadDoctors() {
@@ -256,6 +265,7 @@ export default function PatientsPage() {
       });
       setEditingPatient(null);
       setSuccessMsg('Patient updated successfully.');
+      refreshDoctors();
       fetchPatients(page, {
         search,
         condition,
@@ -285,6 +295,7 @@ export default function PatientsPage() {
       await reassignPatientDoctor(reassignTarget._id, newDoctorId);
       setReassignTarget(null);
       setSuccessMsg('Patient reassigned to new doctor.');
+      refreshDoctors();
       fetchPatients(page, {
         search,
         condition,
@@ -307,6 +318,7 @@ export default function PatientsPage() {
       await deletePatient(patientToDelete._id);
       setPatientToDelete(null);
       setSuccessMsg('Patient deleted successfully.');
+      refreshDoctors();
       fetchPatients(page, {
         search,
         condition,
@@ -898,7 +910,7 @@ export default function PatientsPage() {
                                       >
                                         {doctors.map((doc) => (
                                           <option key={doc._id} value={doc._id}>
-                                            {doc.name} ({doc.specialization})
+                                            {doc.name} ({doc.specialization}) — {doc.patientCount ?? 0} {(doc.patientCount ?? 0) === 1 ? 'patient' : 'patients'}
                                           </option>
                                         ))}
                                       </select>
@@ -1192,7 +1204,7 @@ export default function PatientsPage() {
                           >
                             {doctors.map((doc) => (
                               <option key={doc._id} value={doc._id}>
-                                {doc.name} ({doc.specialization})
+                                {doc.name} ({doc.specialization}) — {doc.patientCount ?? 0} {(doc.patientCount ?? 0) === 1 ? 'patient' : 'patients'}
                               </option>
                             ))}
                           </select>
@@ -1353,12 +1365,36 @@ export default function PatientsPage() {
               className="w-full rounded-xl border border-[#e6e8e4] bg-[#f7f8f6] px-3.5 py-2 text-sm outline-none focus:border-[#0e4d45] focus:bg-white"
             >
               <option value="">Select doctor</option>
-              {doctors.map((doc) => (
-                <option key={doc._id} value={doc._id}>
-                  {doc.name} ({doc.specialization})
-                </option>
-              ))}
+              {doctors.map((doc) => {
+                const count = doc.patientCount ?? 0;
+                return (
+                  <option key={doc._id} value={doc._id}>
+                    {doc.name} ({doc.specialization}) — {count}{' '}
+                    {count === 1 ? 'patient' : 'patients'}
+                  </option>
+                );
+              })}
             </select>
+            {(() => {
+              const selectedDoc = doctors.find((d) => d._id === newDoctorId);
+              if (!selectedDoc) return null;
+              const count = selectedDoc.patientCount ?? 0;
+              const isCurrent =
+                selectedDoc._id ===
+                (reassignTarget?.doctorId?._id || reassignTarget?.doctorId);
+              return (
+                <p className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-[#dce6df] bg-[#f7faf8] px-3 py-2 text-xs text-[#33443e]">
+                  <span>
+                    {isCurrent
+                      ? 'Currently assigned doctor'
+                      : `Pending under ${selectedDoc.name}`}
+                  </span>
+                  <span className="inline-flex shrink-0 items-center rounded-full bg-[#e3f4f2] px-2 py-0.5 font-semibold text-[#0b584e] tabular-nums">
+                    {count} {count === 1 ? 'patient' : 'patients'}
+                  </span>
+                </p>
+              );
+            })()}
           </div>
 
           <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">

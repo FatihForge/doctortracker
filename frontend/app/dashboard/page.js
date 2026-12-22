@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import {
   Area,
   AreaChart,
@@ -40,11 +41,61 @@ function getGreeting() {
   return 'Good evening';
 }
 
-function CustomTooltip({ active, payload, label }) {
+const LOAD_TIERS = [
+  { key: 'peak', label: 'Peak', color: '#ccf056', badgeText: '#0f1715' },
+  { key: 'high', label: 'High', color: '#0c5f5d', badgeText: '#ffffff' },
+  { key: 'balanced', label: 'Balanced', color: '#7fcbb3', badgeText: '#0f1715' },
+  { key: 'light', label: 'Light', color: '#b2dfd8', badgeText: '#0f1715' },
+];
+
+function getLoadTier(count, maxCount) {
+  if (!count || maxCount <= 0) return LOAD_TIERS[3];
+  const ratio = count / maxCount;
+  if (ratio >= 0.95) return LOAD_TIERS[0];
+  if (ratio >= 0.75) return LOAD_TIERS[1];
+  if (ratio >= 0.62) return LOAD_TIERS[2];
+  return LOAD_TIERS[3];
+}
+
+function formatShortDoctorName(name = '') {
+  const cleaned = name
+    .replace(/^Professor\s+/i, '')
+    .replace(/^Prof\.?\s+/i, '')
+    .replace(/^Assoc\.?\s+/i, '')
+    .replace(/^Asst\.?\s+/i, '')
+    .replace(/^Dr\.?\s+/i, '')
+    .replace(/\([^)]*\)\s*/g, '')
+    .replace(/^Md\.?\s+/i, '')
+    .trim();
+  const parts = cleaned.split(/\s+/).filter(Boolean);
+  if (parts.length <= 1) return cleaned || name;
+  return `${parts[0]} ${parts[parts.length - 1][0]}.`;
+}
+
+function CustomTooltip({ active, payload, label, maxCount = 0 }) {
   if (!active || !payload || payload.length === 0) return null;
+  const row = payload[0]?.payload;
+  const tier =
+    row && maxCount > 0 ? getLoadTier(row.patientCount, maxCount) : null;
+
   return (
     <div className="rounded-xl bg-[#151b18] px-3 py-2 text-[12px] text-white shadow-lg">
-      <p className="mb-1 text-[11px] font-medium text-[#b5c2bc]">{label}</p>
+      <div className="mb-1 flex items-center gap-2">
+        <p className="text-[11px] font-medium text-[#b5c2bc]">{label}</p>
+        {tier && (
+          <span
+            className="inline-flex items-center gap-1 rounded-full px-1.5 py-0.5 text-[10px] font-semibold"
+            style={{ backgroundColor: tier.color, color: tier.badgeText }}
+          >
+            {tier.label}
+          </span>
+        )}
+      </div>
+      {row?.specialization && (
+        <p className="mb-1 text-[10.5px] text-[#9eb0a9]">
+          {row.specialization}
+        </p>
+      )}
       {payload.map((entry) => (
         <p key={entry.dataKey} className="font-semibold tabular-nums">
           {entry.value}{' '}
@@ -56,6 +107,7 @@ function CustomTooltip({ active, payload, label }) {
 }
 
 export default function DashboardPage() {
+  const router = useRouter();
   const { admin } = useAuth();
   const [stats, setStats] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -363,15 +415,19 @@ export default function DashboardPage() {
                   Current caseload distribution across practitioners
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-[11px] font-medium text-[#33443e] sm:text-[11.5px]">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#b6e63b]" />
-                  Highest
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2 w-2 rounded-full bg-[#0d5248]" />
-                  Assigned
-                </span>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-medium text-[#33443e] sm:text-[11.5px]">
+                {LOAD_TIERS.map((tier) => (
+                  <span
+                    key={tier.key}
+                    className="inline-flex items-center gap-1.5"
+                  >
+                    <span
+                      className="h-2 w-2 rounded-full"
+                      style={{ backgroundColor: tier.color }}
+                    />
+                    {tier.label}
+                  </span>
+                ))}
               </div>
             </div>
 
@@ -397,6 +453,7 @@ export default function DashboardPage() {
                     />
                     <XAxis
                       dataKey="name"
+                      tickFormatter={formatShortDoctorName}
                       tick={{ fill: '#4b5c55', fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
@@ -409,7 +466,7 @@ export default function DashboardPage() {
                       axisLine={false}
                     />
                     <Tooltip
-                      content={<CustomTooltip />}
+                      content={<CustomTooltip maxCount={maxPatientCount} />}
                       cursor={{ fill: '#eef6f4' }}
                     />
                     <Bar
@@ -417,15 +474,17 @@ export default function DashboardPage() {
                       name="patients"
                       radius={[8, 8, 4, 4]}
                       maxBarSize={44}
+                      cursor="pointer"
+                      onClick={(data) => {
+                        if (data?.doctorId) {
+                          router.push(`/doctors/${data.doctorId}`);
+                        }
+                      }}
                     >
-                      {patientsPerDoctor.map((entry, idx) => (
+                      {patientsPerDoctor.map((entry) => (
                         <Cell
                           key={entry.doctorId}
-                          fill={
-                            idx === 0 && entry.patientCount > 0
-                              ? '#b6e63b'
-                              : '#0d5248'
-                          }
+                          fill={getLoadTier(entry.patientCount, maxPatientCount).color}
                         />
                       ))}
                     </Bar>

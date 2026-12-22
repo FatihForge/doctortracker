@@ -1,7 +1,9 @@
 const express = require('express');
 const cors = require('cors');
+const cookieParser = require('cookie-parser');
 const mongoose = require('mongoose');
 const env = require('./config/env');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -12,6 +14,7 @@ app.use(
   })
 );
 app.use(express.json());
+app.use(cookieParser());
 
 const DB_STATES = {
   0: 'disconnected',
@@ -27,6 +30,22 @@ app.get('/api/health', (_req, res) => {
     environment: env.nodeEnv,
     database: DB_STATES[mongoose.connection.readyState] || 'unknown',
     timestamp: new Date().toISOString(),
+  });
+});
+
+app.use('/api/auth', authRoutes);
+
+app.use((_req, res) => {
+  res.status(404).json({ message: 'Route not found' });
+});
+
+app.use((err, _req, res, _next) => {
+  if (err.type === 'entity.parse.failed') {
+    return res.status(400).json({ message: 'Invalid JSON payload' });
+  }
+  console.error('Unhandled server error:', err.message);
+  return res.status(err.status || 500).json({
+    message: err.status ? err.message : 'Internal server error',
   });
 });
 

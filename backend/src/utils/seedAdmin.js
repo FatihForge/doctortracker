@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const connectDB = require('../config/db');
 const env = require('../config/env');
-const User = require('../models/User');
+const Admin = require('../models/Admin');
 
 /**
  * Controlled CLI script to create the initial administrator account.
@@ -28,14 +28,14 @@ async function seedAdmin() {
     await connectDB();
 
     const normalizedEmail = email.trim().toLowerCase();
-    const existing = await User.findOne({ email: normalizedEmail });
+    const existing = await Admin.findOne({ email: normalizedEmail });
 
     if (existing) {
       console.log(`Administrator already exists: ${existing.email}`);
       return;
     }
 
-    const admin = await User.create({
+    const admin = await Admin.create({
       name: name.trim(),
       email: normalizedEmail,
       password,

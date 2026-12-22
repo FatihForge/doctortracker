@@ -22,3 +22,12 @@ Thumbs.db
 
 # Uploaded images
 backend/uploads/
+
+# Local tooling and editor configs
+AGENTS.md
+.agents/
+.claude/
+.cursor/
+.gemini/
+*.pem
+*.key

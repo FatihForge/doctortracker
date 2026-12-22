@@ -22,7 +22,10 @@ export default function ConfirmDialog({
         </div>
 
         {error && (
-          <div className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700">
+          <div
+            role="alert"
+            className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
+          >
             {error}
           </div>
         )}

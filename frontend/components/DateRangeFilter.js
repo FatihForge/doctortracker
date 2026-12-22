@@ -123,7 +123,7 @@ export default function DateRangeFilter({
                   ? `Custom range: ${startDate || 'Any'} to ${endDate || 'Any'}`
                   : undefined
               }
-              className={`inline-flex h-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold transition ${
+              className={`inline-flex h-6 shrink-0 items-center justify-center gap-1 whitespace-nowrap rounded-full px-2.5 text-[12px] font-semibold transition motion-reduce:transition-none ${
                 item.key === 'today' ? 'min-w-[66px]' : ''
               } ${
                 active

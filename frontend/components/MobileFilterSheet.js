@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useId, useRef, useState } from 'react';
 import { Calendar, RotateCcw, SlidersHorizontal, X } from 'lucide-react';
 import { formatDateInput, getDateBounds } from '@/lib/inputHelpers';
+import { useOverlayBehavior } from '@/lib/overlayHelpers';
 
 const DATE_PRESETS = [
   { key: 'all', label: 'All' },
@@ -13,12 +14,20 @@ const DATE_PRESETS = [
   { key: 'custom', label: 'Custom' },
 ];
 
-export function MobileFilterTrigger({ onClick, activeCount = 0, label = 'Filter' }) {
+export function MobileFilterTrigger({
+  onClick,
+  activeCount = 0,
+  label = 'Filter',
+  expanded,
+  controlsId,
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#cfd7d1] bg-white px-3.5 text-[13px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.04)] transition hover:bg-[#e3f1ec] active:scale-[0.98]"
+      aria-expanded={expanded}
+      aria-controls={controlsId}
+      className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 rounded-xl border border-[#cfd7d1] bg-white px-3.5 text-[13px] font-medium text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.04)] transition hover:bg-[#e3f1ec] active:scale-[0.98] motion-reduce:transition-none motion-reduce:active:scale-100"
     >
       <SlidersHorizontal className="h-3.5 w-3.5 text-[#09473e]" />
       <span>{label}</span>
@@ -32,6 +41,7 @@ export function MobileFilterTrigger({ onClick, activeCount = 0, label = 'Filter'
 }
 
 export default function MobileFilterSheet({
+  id,
   open,
   onClose,
   title = 'Filters',
@@ -45,24 +55,12 @@ export default function MobileFilterSheet({
   const [draftStart, setDraftStart] = useState(startDate);
   const [draftEnd, setDraftEnd] = useState(endDate);
   const [rangeError, setRangeError] = useState('');
+  const sheetRef = useRef(null);
+  const titleId = useId();
 
   const { todayStr, sixMonthsAgoStr, oneMonthAheadStr } = getDateBounds();
 
-  useEffect(() => {
-    if (!open) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    function handleKeyDown(event) {
-      if (event.key === 'Escape') onClose();
-    }
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [open, onClose]);
+  useOverlayBehavior(open, sheetRef, onClose);
 
   function handleSelectPreset(key) {
     setPreset(key);
@@ -121,10 +119,9 @@ export default function MobileFilterSheet({
 
   return (
     <div
+      id={id}
       className="fixed inset-0 z-50 flex items-end justify-center md:hidden"
-      role="dialog"
-      aria-modal="true"
-      aria-label={title}
+      role="presentation"
     >
       <div
         className="animate-backdrop-in fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px]"
@@ -132,8 +129,13 @@ export default function MobileFilterSheet({
       />
 
       <form
+        ref={sheetRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        tabIndex={-1}
         onSubmit={handleApplySubmit}
-        className="animate-sheet-up relative z-10 flex max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[22px] border-t border-[#cfd7d1] bg-white shadow-2xl"
+        className="animate-sheet-up relative z-10 flex max-h-[86dvh] w-full flex-col overflow-hidden rounded-t-[22px] border-t border-[#cfd7d1] bg-white shadow-2xl outline-none"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Drag handle indicator */}
@@ -143,7 +145,7 @@ export default function MobileFilterSheet({
 
         {/* Sticky Sheet Header */}
         <div className="flex items-center justify-between border-b border-[#ecefe9] px-4 py-2.5">
-          <h2 className="text-[15.5px] font-semibold text-[#0f1715]">
+          <h2 id={titleId} className="text-[15.5px] font-semibold text-[#0f1715]">
             {title}
           </h2>
           <button

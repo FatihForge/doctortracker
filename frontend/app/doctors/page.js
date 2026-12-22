@@ -235,7 +235,7 @@ export default function DoctorsPage() {
       title="Doctors"
       sectionLabel="Patient care"
     >
-      <div className="space-y-3">
+      <div className="space-y-4 md:space-y-5">
         {/* Editorial Count Header + compact spacing */}
         <div className="flex items-start justify-between gap-2 sm:items-center">
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -254,6 +254,8 @@ export default function DoctorsPage() {
               <MobileFilterTrigger
                 onClick={openMobileFilterSheet}
                 activeCount={activeFilterCount}
+                expanded={mobileFilterOpen}
+                controlsId="doctors-mobile-filters"
               />
             </div>
             <button
@@ -389,7 +391,7 @@ export default function DoctorsPage() {
           </div>
         ) : (
           <div className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
               {doctors.map((doc) => {
                 const initials = doc.name
                   .replace(/^Prof\.?\s*/i, '')
@@ -405,7 +407,7 @@ export default function DoctorsPage() {
                   <Link
                     key={doc._id}
                     href={`/doctors/${doc._id}`}
-                    className="group medicore-card flex min-w-0 flex-col justify-between rounded-[18px] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5248]/45 hover:shadow-[0_12px_28px_-14px_rgba(13,82,72,0.28)] sm:p-5"
+                    className="group medicore-card flex min-w-0 flex-col justify-between rounded-[18px] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5248]/45 hover:shadow-[0_12px_28px_-14px_rgba(13,82,72,0.28)] motion-reduce:transition-none motion-reduce:hover:translate-y-0 sm:p-5"
                   >
                     <div className="min-w-0">
                       <div className="flex items-start justify-between gap-2.5 sm:gap-3">
@@ -497,6 +499,7 @@ export default function DoctorsPage() {
       {/* Mobile Filter Bottom Sheet */}
       {mobileFilterOpen && (
         <MobileFilterSheet
+          id="doctors-mobile-filters"
           open={mobileFilterOpen}
           onClose={() => setMobileFilterOpen(false)}
           title="Filter doctors"

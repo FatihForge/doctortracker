@@ -258,7 +258,7 @@ function DoctorProfileContent() {
         </Link>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-5">
         {successMsg && (
           <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <span>{successMsg}</span>

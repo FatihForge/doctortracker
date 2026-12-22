@@ -334,7 +334,7 @@ export default function PatientsPage() {
       title="Patients"
       sectionLabel="Patient care"
     >
-      <div className="space-y-3">
+      <div className="space-y-4 md:space-y-5">
         {/* Editorial Count Header + compact spacing */}
         <div className="flex items-start justify-between gap-2 sm:items-center">
           <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
@@ -353,6 +353,8 @@ export default function PatientsPage() {
               <MobileFilterTrigger
                 onClick={openMobileFilterSheet}
                 activeCount={activeFilterCount}
+                expanded={mobileFilterOpen}
+                controlsId="patients-mobile-filters"
               />
             </div>
             <Link
@@ -1239,6 +1241,7 @@ export default function PatientsPage() {
       {/* Mobile Filter Bottom Sheet */}
       {mobileFilterOpen && (
         <MobileFilterSheet
+          id="patients-mobile-filters"
           open={mobileFilterOpen}
           onClose={() => setMobileFilterOpen(false)}
           title="Filter patients"

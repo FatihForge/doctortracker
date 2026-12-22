@@ -135,7 +135,7 @@ export default function DashboardPage() {
 
   return (
     <AppShell title="Overview" sectionLabel="Northside Registry">
-      <div className="space-y-5">
+      <div className="space-y-4 md:space-y-5">
         {/* Editorial Greeting Header with inline Date Filter */}
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div className="min-w-0">
@@ -156,6 +156,8 @@ export default function DashboardPage() {
             <MobileFilterTrigger
               onClick={() => setMobileFilterOpen(true)}
               activeCount={startDate || endDate ? 1 : 0}
+              expanded={mobileFilterOpen}
+              controlsId="dashboard-mobile-filters"
             />
             <button
               type="button"
@@ -681,6 +683,7 @@ export default function DashboardPage() {
       {/* Mobile Date Filter Bottom Sheet */}
       {mobileFilterOpen && (
         <MobileFilterSheet
+          id="dashboard-mobile-filters"
           open={mobileFilterOpen}
           onClose={() => setMobileFilterOpen(false)}
           title="Filter date range"

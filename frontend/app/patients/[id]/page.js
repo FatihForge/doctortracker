@@ -192,7 +192,7 @@ function PatientProfileContent() {
         </Link>
       }
     >
-      <div className="space-y-6">
+      <div className="space-y-4 md:space-y-5">
         {successMsg && (
           <div className="flex items-center justify-between rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
             <span>{successMsg}</span>
@@ -229,7 +229,7 @@ function PatientProfileContent() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-5">
             {/* Patient Details Card (with inline Edit mode — no popup) */}
             <section className="medicore-card min-w-0 rounded-[18px] p-4 sm:p-6 lg:col-span-2">
               {isEditing ? (

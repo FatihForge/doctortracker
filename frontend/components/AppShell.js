@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useOverlayBehavior } from '@/lib/overlayHelpers';
 import { logoutAdmin } from '@/services/authService';
 import { globalSearch } from '@/services/searchService';
 
@@ -43,6 +44,7 @@ function BrandMark() {
 
 export default function AppShell({
   title,
+  subtitle,
   sectionLabel = 'Doctor Tracker',
   actions,
   children,
@@ -60,7 +62,13 @@ export default function AppShell({
   const [searchOpen, setSearchOpen] = useState(false);
   const searchBoxRef = useRef(null);
   const mobileSearchRef = useRef(null);
+  const mobileSearchToggleRef = useRef(null);
+  const mobileDrawerRef = useRef(null);
   const lastScrollYRef = useRef(0);
+
+  useOverlayBehavior(mobileNavOpen, mobileDrawerRef, () =>
+    setMobileNavOpen(false)
+  );
 
   useEffect(() => {
     const q = quickQuery.trim();
@@ -94,16 +102,6 @@ export default function AppShell({
       clearTimeout(timer);
     };
   }, [quickQuery]);
-
-  // Body scroll lock when mobile sidebar is open
-  useEffect(() => {
-    if (!mobileNavOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [mobileNavOpen]);
 
   // Smart mobile navbar hide on scroll down / show on scroll up
   useEffect(() => {
@@ -147,9 +145,13 @@ export default function AppShell({
     }
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
-        setSearchOpen(false);
-        setMobileSearchOpen(false);
-        setMobileNavOpen(false);
+        if (mobileNavOpen) return;
+        if (searchOpen) {
+          setSearchOpen(false);
+        } else if (mobileSearchOpen) {
+          setMobileSearchOpen(false);
+          mobileSearchToggleRef.current?.focus({ preventScroll: true });
+        }
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -158,7 +160,7 @@ export default function AppShell({
       document.removeEventListener('mousedown', handleOutsideClick);
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, []);
+  }, [mobileNavOpen, mobileSearchOpen, searchOpen]);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -342,16 +344,20 @@ export default function AppShell({
         aria-hidden={!mobileNavOpen}
       >
         <div
-          className={`fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px] transition-opacity duration-250 ease-out ${
+          className={`fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px] transition-opacity duration-250 ease-out motion-reduce:transition-none ${
             mobileNavOpen ? 'opacity-100' : 'opacity-0'
           }`}
           onClick={() => setMobileNavOpen(false)}
         />
         <aside
+          ref={mobileDrawerRef}
+          id="mobile-nav-drawer"
           role="dialog"
           aria-modal={mobileNavOpen ? 'true' : undefined}
           aria-label="Mobile navigation"
-          className={`fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-[#ebf0ec] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          tabIndex={-1}
+          inert={!mobileNavOpen}
+          className={`fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-[#ebf0ec] shadow-2xl outline-none transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
             mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
           }`}
         >
@@ -359,12 +365,16 @@ export default function AppShell({
         </aside>
       </div>
 
-      {/* Main Framed Workspace */}
-      <div className="flex min-h-screen min-w-0 flex-col p-1.5 sm:p-3 lg:py-3 lg:pl-[238px] lg:pr-3">
+      {/* Main Framed Workspace — 12px consistent gap from 238px sidebar on desktop */}
+      <div className="flex min-h-screen min-w-0 flex-col p-1.5 sm:p-3 lg:py-3 lg:pl-[250px] lg:pr-3">
         <div className="flex min-h-[calc(100vh-12px)] min-w-0 flex-1 flex-col rounded-[18px] border border-[#cfd7d1] bg-[#f7faf8] shadow-[0_2px_8px_rgba(15,23,21,0.06)] sm:min-h-[calc(100vh-24px)] sm:rounded-[22px]">
           {/* Top Bar — smart hide on scroll down for mobile only */}
           <header
-            className={`sticky top-0 z-30 flex h-[56px] items-center justify-between gap-2 rounded-t-[18px] border-b border-[#d5ddd7] bg-white/95 px-3 backdrop-blur-sm transition-transform duration-250 ease-out sm:h-[60px] sm:gap-3 sm:rounded-t-[22px] sm:px-6 ${
+            className={`sticky top-0 z-30 flex items-center justify-between gap-2 rounded-t-[18px] border-b border-[#d5ddd7] bg-white/95 px-3 backdrop-blur-sm transition-transform duration-250 ease-out motion-reduce:transition-none sm:gap-3 sm:rounded-t-[22px] sm:px-6 ${
+              subtitle
+                ? 'min-h-[56px] py-1.5 sm:min-h-[60px]'
+                : 'h-[56px] sm:h-[60px]'
+            } ${
               navHidden ? '-translate-y-full lg:translate-y-0' : 'translate-y-0'
             }`}
           >
@@ -372,8 +382,10 @@ export default function AppShell({
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] lg:hidden"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] motion-reduce:transition-none lg:hidden"
                 aria-label="Open navigation"
+                aria-expanded={mobileNavOpen}
+                aria-controls="mobile-nav-drawer"
               >
                 <Menu className="h-[18px] w-[18px]" />
               </button>
@@ -384,19 +396,27 @@ export default function AppShell({
                 <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-tight text-[#141c19] sm:text-[17px]">
                   {title}
                 </h1>
+                {subtitle && (
+                  <p className="truncate text-[11px] leading-tight text-[#5c6b65] sm:text-[12px]">
+                    {subtitle}
+                  </p>
+                )}
               </div>
             </div>
 
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
               {/* Mobile Search Toggle */}
               <button
+                ref={mobileSearchToggleRef}
                 type="button"
                 onClick={() => {
                   setMobileSearchOpen((prev) => !prev);
                   setSearchOpen(false);
                 }}
                 aria-label={mobileSearchOpen ? 'Close search' : 'Search'}
-                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] md:hidden"
+                aria-expanded={mobileSearchOpen}
+                aria-controls="mobile-search-panel"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] motion-reduce:transition-none md:hidden"
               >
                 {mobileSearchOpen ? (
                   <X className="h-4 w-4" />
@@ -406,7 +426,12 @@ export default function AppShell({
               </button>
 
               <div ref={searchBoxRef} className="relative hidden md:block">
-                <form onSubmit={handleQuickSearch} className="relative">
+                <form
+                  onSubmit={handleQuickSearch}
+                  role="search"
+                  aria-label="Global search"
+                  className="relative"
+                >
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
                   <input
                     type="text"
@@ -422,8 +447,13 @@ export default function AppShell({
                         setSearchResults({ doctors: [], patients: [] });
                       }
                     }}
+                    role="combobox"
+                    aria-autocomplete="list"
+                    aria-label="Search doctors, patients, phone, or hospital"
+                    aria-expanded={searchOpen && Boolean(quickQuery.trim())}
+                    aria-controls="desktop-search-results"
                     placeholder="Search doctors, patients, phone, hospital..."
-                    className="h-9 w-64 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-8 text-[13px] text-[#141c19] placeholder:text-[#98a39f] outline-none transition focus:w-80 focus:border-[#0d5248]"
+                    className="h-9 w-64 rounded-full border border-[#e5e8e2] bg-white pl-8 pr-8 text-[13px] text-[#141c19] placeholder:text-[#98a39f] outline-none transition focus:w-80 focus:border-[#0d5248] motion-reduce:transition-none"
                   />
                   {quickQuery && (
                     <button
@@ -442,7 +472,12 @@ export default function AppShell({
                 </form>
 
                 {searchOpen && quickQuery.trim() && (
-                  <div className="absolute right-0 top-11 z-50 max-h-[70vh] w-[390px] overflow-y-auto rounded-2xl border border-[#e5e8e2] bg-white p-2 shadow-[0_14px_36px_-12px_rgba(20,28,25,0.2)]">
+                  <div
+                    id="desktop-search-results"
+                    role="region"
+                    aria-label="Search results"
+                    className="absolute right-0 top-11 z-50 max-h-[70vh] w-[390px] overflow-y-auto rounded-2xl border border-[#e5e8e2] bg-white p-2 shadow-[0_14px_36px_-12px_rgba(20,28,25,0.2)]"
+                  >
                     {searchLoading ? (
                       <div className="px-3 py-4 text-center text-xs text-[#86938e]">
                         Searching...
@@ -565,9 +600,15 @@ export default function AppShell({
           {mobileSearchOpen && (
             <div
               ref={mobileSearchRef}
+              id="mobile-search-panel"
               className="sticky top-[56px] z-30 border-b border-[#d5ddd7] bg-white px-3 py-2.5 shadow-sm md:hidden"
             >
-              <form onSubmit={handleQuickSearch} className="relative">
+              <form
+                onSubmit={handleQuickSearch}
+                role="search"
+                aria-label="Mobile quick search"
+                className="relative"
+              >
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
                 <input
                   type="text"
@@ -584,6 +625,11 @@ export default function AppShell({
                       setSearchResults({ doctors: [], patients: [] });
                     }
                   }}
+                  role="combobox"
+                  aria-autocomplete="list"
+                  aria-label="Search doctors, patients, or phone"
+                  aria-expanded={searchOpen && Boolean(quickQuery.trim())}
+                  aria-controls="mobile-search-results"
                   placeholder="Search doctors, patients, phone..."
                   className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-9 text-[13.5px] text-[#141c19] placeholder:text-[#86938e] outline-none focus:border-[#09473e] focus:bg-white"
                 />
@@ -604,7 +650,12 @@ export default function AppShell({
               </form>
 
               {searchOpen && quickQuery.trim() && (
-                <div className="mt-2 max-h-[55vh] overflow-y-auto rounded-xl border border-[#e5e8e2] bg-white p-1.5 shadow-lg">
+                <div
+                  id="mobile-search-results"
+                  role="region"
+                  aria-label="Search results"
+                  className="mt-2 max-h-[55vh] overflow-y-auto rounded-xl border border-[#e5e8e2] bg-white p-1.5 shadow-lg"
+                >
                   {searchLoading ? (
                     <div className="px-3 py-4 text-center text-xs text-[#86938e]">
                       Searching...

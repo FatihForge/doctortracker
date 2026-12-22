@@ -89,7 +89,7 @@ export default function ProfilePage() {
       title="Admin Profile"
       subtitle="Update your name, profile photo, email, and password"
     >
-      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
         {/* Profile Details */}
         <section className="min-w-0 rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center gap-2.5">

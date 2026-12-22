@@ -89,9 +89,9 @@ export default function ProfilePage() {
       title="Admin Profile"
       subtitle="Update your name, profile photo, email, and password"
     >
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-2">
         {/* Profile Details */}
-        <section className="rounded-2xl border border-[#e6e8e4] bg-white p-6">
+        <section className="min-w-0 rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:p-6">
           <div className="mb-5 flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e8f4f0] text-[#0e4d45]">
               <User className="h-5 w-5" />
@@ -154,7 +154,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={savingProfile}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#0e4d45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60 sm:min-h-0"
             >
               {savingProfile ? 'Saving...' : 'Save Profile'}
             </button>
@@ -162,8 +162,8 @@ export default function ProfilePage() {
         </section>
 
         {/* Change Password */}
-        <section className="rounded-2xl border border-[#e6e8e4] bg-white p-6">
-          <div className="mb-5 flex items-center justify-between gap-2">
+        <section className="min-w-0 rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:p-6">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#e8f4f0] text-[#0e4d45]">
                 <KeyRound className="h-5 w-5" />
@@ -253,7 +253,7 @@ export default function ProfilePage() {
             <button
               type="submit"
               disabled={savingPassword}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#0e4d45] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60 sm:min-h-0"
             >
               {savingPassword ? 'Updating...' : 'Update Password'}
             </button>

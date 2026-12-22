@@ -25,6 +25,9 @@ import {
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import DateRangeFilter from '@/components/DateRangeFilter';
+import MobileFilterSheet, {
+  MobileFilterTrigger,
+} from '@/components/MobileFilterSheet';
 import CountUp from '@/components/reactbits/CountUp/CountUp';
 import { useAuth } from '@/hooks/useAuth';
 import { getErrorMessage } from '@/lib/api';
@@ -59,6 +62,7 @@ export default function DashboardPage() {
   const [error, setError] = useState('');
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
   const [greeting, setGreeting] = useState('Welcome');
   const [todayLabel, setTodayLabel] = useState('');
 
@@ -132,22 +136,56 @@ export default function DashboardPage() {
   return (
     <AppShell title="Overview" sectionLabel="Northside Registry">
       <div className="space-y-5">
-        {/* Editorial Greeting Header with inline Date Filter matching dashboard.png */}
+        {/* Editorial Greeting Header with inline Date Filter */}
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
-          <div>
-            <h2 className="text-[26px] leading-tight tracking-tight text-[#0f1715] sm:text-[30px]">
+          <div className="min-w-0">
+            <h2 className="break-words text-[22px] leading-tight tracking-tight text-[#0f1715] sm:text-[30px]">
               <span className="font-normal text-[#3f4d47]">{greeting},</span>{' '}
               <span className="font-bold text-[#0f1715]">
                 {admin?.name?.split(' ')[0] || 'Admin'}
               </span>
             </h2>
-            <p className="mt-0.5 text-[13px] text-[#5c6b65]">
+            <p className="mt-0.5 text-[12px] text-[#5c6b65] sm:text-[13px]">
               {todayLabel ? `${todayLabel} · ` : ''}
               {totalDoctors} doctors registered · {totalPatients} patients tracked
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 xl:flex-nowrap">
+          {/* Mobile compact action row */}
+          <div className="flex items-center gap-2 md:hidden">
+            <MobileFilterTrigger
+              onClick={() => setMobileFilterOpen(true)}
+              activeCount={startDate || endDate ? 1 : 0}
+            />
+            <button
+              type="button"
+              onClick={() =>
+                fetchStats({
+                  ...(startDate ? { startDate } : {}),
+                  ...(endDate ? { endDate } : {}),
+                })
+              }
+              disabled={loading}
+              aria-label="Refresh statistics"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#cfd7d1] bg-white text-[#0f1715] shadow-[0_1px_2px_rgba(15,23,21,0.04)] transition hover:bg-[#e3f1ec] disabled:opacity-60"
+            >
+              <RefreshCw
+                className={`h-4 w-4 text-[#3f4d47] ${
+                  loading ? 'animate-spin' : ''
+                }`}
+              />
+            </button>
+            <Link
+              href="/doctors"
+              className="ml-auto inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl bg-[#09473e] px-3.5 text-[12.5px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
+            >
+              <Plus className="h-4 w-4" />
+              Add doctor
+            </Link>
+          </div>
+
+          {/* Desktop / Tablet original action row */}
+          <div className="hidden flex-wrap items-center gap-2 md:flex xl:flex-nowrap">
             <DateRangeFilter
               startDate={startDate}
               endDate={endDate}
@@ -189,69 +227,69 @@ export default function DashboardPage() {
           </div>
         )}
 
-        {/* 4 KPI Cards matching dashboard.png */}
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        {/* 4 KPI Cards */}
+        <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2 sm:gap-4 xl:grid-cols-4">
           <Link
             href="/doctors"
-            className="medicore-card group rounded-[18px] p-5 transition hover:border-[#cfd7d0]"
+            className="medicore-card group min-w-0 rounded-[16px] p-3.5 transition hover:border-[#cfd7d0] sm:rounded-[18px] sm:p-5"
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#596661]">
-                <Stethoscope className="h-4 w-4 text-[#0d5248]" strokeWidth={1.85} />
-                Total doctors
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+                <Stethoscope className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
+                <span className="truncate">Total doctors</span>
               </span>
-              <ArrowUpRight className="h-4 w-4 text-[#98a39f] transition group-hover:text-[#0d5248]" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#98a39f] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
             </div>
-            <div className="mt-3.5 flex items-baseline gap-2">
-              <span className="text-[32px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums">
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
+              <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? '—' : <CountUp to={totalDoctors} duration={0.75} trigger="load" />}
               </span>
-              <span className="text-[13px] text-[#86938e]">registered</span>
+              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">registered</span>
             </div>
-            <div className="mt-3.5 flex items-center gap-2 text-[12px] text-[#86938e]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2 py-0.5 font-medium text-[#176e44]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
                 {activeDoctorsCount} active
               </span>
-              <span>with patients</span>
+              <span className="hidden sm:inline">with patients</span>
             </div>
           </Link>
 
           <Link
             href="/patients"
-            className="medicore-card group rounded-[18px] p-5 transition hover:border-[#cfd7d0]"
+            className="medicore-card group min-w-0 rounded-[16px] p-3.5 transition hover:border-[#cfd7d0] sm:rounded-[18px] sm:p-5"
           >
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#596661]">
-                <Users className="h-4 w-4 text-[#0d5248]" strokeWidth={1.85} />
-                Total patients
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+                <Users className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
+                <span className="truncate">Total patients</span>
               </span>
-              <ArrowUpRight className="h-4 w-4 text-[#98a39f] transition group-hover:text-[#0d5248]" />
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[#98a39f] transition group-hover:text-[#0d5248] sm:h-4 sm:w-4" />
             </div>
-            <div className="mt-3.5 flex items-baseline gap-2">
-              <span className="text-[32px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums">
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
+              <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? '—' : <CountUp to={totalPatients} duration={0.75} trigger="load" />}
               </span>
-              <span className="text-[13px] text-[#86938e]">records</span>
+              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">records</span>
             </div>
-            <div className="mt-3.5 flex items-center gap-2 text-[12px] text-[#86938e]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2 py-0.5 font-medium text-[#176e44]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
                 Live
               </span>
-              <span>synced from database</span>
+              <span className="hidden sm:inline">synced from database</span>
             </div>
           </Link>
 
-          <div className="medicore-card rounded-[18px] p-5">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#596661]">
-                <TrendingUp className="h-4 w-4 text-[#0d5248]" strokeWidth={1.85} />
-                Avg load
+          <div className="medicore-card min-w-0 rounded-[16px] p-3.5 sm:rounded-[18px] sm:p-5">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+                <TrendingUp className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
+                <span className="truncate">Avg load</span>
               </span>
             </div>
-            <div className="mt-3.5 flex items-baseline gap-2">
-              <span className="text-[32px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums">
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
+              <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? (
                   '—'
                 ) : (
@@ -263,35 +301,35 @@ export default function DashboardPage() {
                   />
                 )}
               </span>
-              <span className="text-[13px] text-[#86938e]">per doctor</span>
+              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">per doctor</span>
             </div>
-            <div className="mt-3.5 flex items-center gap-2 text-[12px] text-[#86938e]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span className="inline-flex items-center gap-1 rounded-full bg-[#fef4e0] px-2 py-0.5 font-medium text-[#a16207]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#d97706]" />
                 Balance
               </span>
-              <span>across roster</span>
+              <span className="hidden sm:inline">across roster</span>
             </div>
           </div>
 
-          <div className="medicore-card rounded-[18px] p-5">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex items-center gap-2 text-[13px] font-medium text-[#596661]">
-                <UserCheck className="h-4 w-4 text-[#0d5248]" strokeWidth={1.85} />
-                Available doctors
+          <div className="medicore-card min-w-0 rounded-[16px] p-3.5 sm:rounded-[18px] sm:p-5">
+            <div className="flex items-center justify-between gap-1">
+              <span className="inline-flex min-w-0 items-center gap-1.5 text-[12px] font-medium text-[#596661] sm:gap-2 sm:text-[13px]">
+                <UserCheck className="h-3.5 w-3.5 shrink-0 text-[#0d5248] sm:h-4 sm:w-4" strokeWidth={1.85} />
+                <span className="truncate">Available</span>
               </span>
             </div>
-            <div className="mt-3.5 flex items-baseline gap-2">
-              <span className="text-[32px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums">
+            <div className="mt-2.5 flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 sm:mt-3.5 sm:gap-2">
+              <span className="text-[24px] font-medium leading-none tracking-tight text-[#141c19] tabular-nums sm:text-[32px]">
                 {loading ? (
                   '—'
                 ) : (
                   <CountUp to={unassignedDoctors} duration={0.75} trigger="load" />
                 )}
               </span>
-              <span className="text-[13px] text-[#86938e]">unassigned</span>
+              <span className="text-[11.5px] text-[#86938e] sm:text-[13px]">unassigned</span>
             </div>
-            <div className="mt-3.5 flex items-center gap-2 text-[12px] text-[#86938e]">
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11px] text-[#86938e] sm:mt-3.5 sm:gap-2 sm:text-[12px]">
               <span
                 className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 font-medium ${
                   unassignedDoctors > 0
@@ -306,24 +344,24 @@ export default function DashboardPage() {
                 />
                 {unassignedDoctors > 0 ? 'Open' : 'Full'}
               </span>
-              <span>ready for patients</span>
+              <span className="hidden sm:inline">ready for patients</span>
             </div>
           </div>
         </div>
 
         {/* Middle Grid: Patient Distribution Chart + Insight & Doctor Load */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <section className="medicore-card rounded-[18px] p-5 lg:col-span-8">
-            <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
-              <div>
-                <h3 className="text-[15px] font-semibold text-[#141c19]">
+          <section className="medicore-card min-w-0 overflow-hidden rounded-[18px] p-3.5 sm:p-5 lg:col-span-8">
+            <div className="mb-3 flex flex-wrap items-start justify-between gap-2 sm:mb-4">
+              <div className="min-w-0">
+                <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                   Patients per doctor
                 </h3>
-                <p className="text-[12.5px] text-[#86938e]">
+                <p className="text-[12px] text-[#86938e] sm:text-[12.5px]">
                   Current caseload distribution across practitioners
                 </p>
               </div>
-              <div className="flex items-center gap-3 text-[11.5px] font-medium text-[#596661]">
+              <div className="flex items-center gap-3 text-[11px] font-medium text-[#596661] sm:text-[11.5px]">
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2 w-2 rounded-full bg-[#b6e63b]" />
                   Highest
@@ -336,19 +374,19 @@ export default function DashboardPage() {
             </div>
 
             {loading ? (
-              <div className="flex h-[260px] items-center justify-center text-sm text-[#86938e]">
+              <div className="flex h-[210px] items-center justify-center text-sm text-[#86938e] sm:h-[260px]">
                 Loading chart...
               </div>
             ) : patientsPerDoctor.length === 0 ? (
-              <div className="flex h-[260px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661]">
+              <div className="flex h-[210px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661] sm:h-[260px]">
                 No doctor records available yet.
               </div>
             ) : (
-              <div className="h-[260px] w-full">
+              <div className="h-[210px] w-full min-w-0 sm:h-[260px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
                     data={patientsPerDoctor}
-                    margin={{ top: 10, right: 8, left: -18, bottom: 4 }}
+                    margin={{ top: 10, right: 6, left: -22, bottom: 4 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -357,9 +395,10 @@ export default function DashboardPage() {
                     />
                     <XAxis
                       dataKey="name"
-                      tick={{ fill: '#86938e', fontSize: 12 }}
+                      tick={{ fill: '#86938e', fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
+                      interval="preserveStartEnd"
                     />
                     <YAxis
                       allowDecimals={false}
@@ -480,30 +519,30 @@ export default function DashboardPage() {
 
         {/* Bottom Grid: Date Trend Chart + Practitioners Table */}
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">
-          <section className="medicore-card rounded-[18px] p-5 lg:col-span-6">
-            <div className="mb-4">
-              <h3 className="text-[15px] font-semibold text-[#141c19]">
+          <section className="medicore-card min-w-0 overflow-hidden rounded-[18px] p-3.5 sm:p-5 lg:col-span-6">
+            <div className="mb-3 sm:mb-4">
+              <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                 Date-based statistics
               </h3>
-              <p className="text-[12.5px] text-[#86938e]">
+              <p className="text-[12px] text-[#86938e] sm:text-[12.5px]">
                 Doctors and patients added over time
               </p>
             </div>
 
             {loading ? (
-              <div className="flex h-[240px] items-center justify-center text-sm text-[#86938e]">
+              <div className="flex h-[200px] items-center justify-center text-sm text-[#86938e] sm:h-[240px]">
                 Loading chart...
               </div>
             ) : dateStats.length === 0 ? (
-              <div className="flex h-[240px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661]">
+              <div className="flex h-[200px] items-center justify-center rounded-xl bg-[#f4f5f1] text-sm text-[#596661] sm:h-[240px]">
                 No records found for the selected range.
               </div>
             ) : (
-              <div className="h-[240px] w-full">
+              <div className="h-[200px] w-full min-w-0 sm:h-[240px]">
                 <ResponsiveContainer width="100%" height="100%">
                   <AreaChart
                     data={dateStats}
-                    margin={{ top: 10, right: 8, left: -18, bottom: 4 }}
+                    margin={{ top: 10, right: 6, left: -22, bottom: 4 }}
                   >
                     <CartesianGrid
                       strokeDasharray="3 3"
@@ -512,9 +551,10 @@ export default function DashboardPage() {
                     />
                     <XAxis
                       dataKey="date"
-                      tick={{ fill: '#86938e', fontSize: 12 }}
+                      tick={{ fill: '#86938e', fontSize: 11 }}
                       tickLine={false}
                       axisLine={false}
+                      interval="preserveStartEnd"
                     />
                     <YAxis
                       allowDecimals={false}
@@ -545,19 +585,19 @@ export default function DashboardPage() {
             )}
           </section>
 
-          <section className="medicore-card overflow-hidden rounded-[18px] lg:col-span-6">
-            <div className="flex items-center justify-between border-b border-[#ecefe9] px-5 py-4">
-              <div>
-                <h3 className="text-[15px] font-semibold text-[#141c19]">
+          <section className="medicore-card min-w-0 overflow-hidden rounded-[18px] lg:col-span-6">
+            <div className="flex items-center justify-between gap-2 border-b border-[#ecefe9] px-4 py-3.5 sm:px-5 sm:py-4">
+              <div className="min-w-0">
+                <h3 className="text-[14.5px] font-semibold text-[#141c19] sm:text-[15px]">
                   Practitioner roster
                 </h3>
-                <p className="text-[12px] text-[#86938e]">
-                  Click any doctor to open full profile
+                <p className="text-[11.5px] text-[#86938e] sm:text-[12px]">
+                  Tap any doctor to open full profile
                 </p>
               </div>
               <Link
                 href="/doctors"
-                className="inline-flex items-center gap-1 rounded-xl border border-[#e5e8e2] bg-white px-3 py-1.5 text-[12px] font-medium text-[#141c19] transition hover:bg-[#f4f5f1]"
+                className="inline-flex h-9 shrink-0 items-center gap-1 whitespace-nowrap rounded-xl border border-[#e5e8e2] bg-white px-2.5 text-[12px] font-medium text-[#141c19] transition hover:bg-[#f4f5f1] sm:h-auto sm:px-3 sm:py-1.5"
               >
                 <Stethoscope className="h-3.5 w-3.5 text-[#0d5248]" />
                 All doctors
@@ -565,51 +605,91 @@ export default function DashboardPage() {
             </div>
 
             {patientsPerDoctor.length === 0 ? (
-              <div className="p-8 text-center text-[13px] text-[#86938e]">
+              <div className="p-6 text-center text-[13px] text-[#86938e] sm:p-8">
                 No doctors yet. Add your first doctor from the Doctors page.
               </div>
             ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-[13px]">
-                  <thead>
-                    <tr className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[11.5px] font-medium text-[#86938e]">
-                      <th className="px-5 py-2.5">Doctor</th>
-                      <th className="px-5 py-2.5">Specialization</th>
-                      <th className="px-5 py-2.5 text-right">Patients</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-[#f0f2ed]">
-                    {patientsPerDoctor.slice(0, 5).map((doc) => (
-                      <tr
-                        key={doc.doctorId}
-                        className="transition hover:bg-[#eef6f4]"
-                      >
-                        <td className="px-5 py-3 font-medium text-[#141c19]">
-                          <Link
-                            href={`/doctors/${doc.doctorId}`}
-                            className="hover:text-[#0d5248] hover:underline"
-                          >
-                            {doc.name}
-                          </Link>
-                        </td>
-                        <td className="px-5 py-3 text-[#596661]">
+              <>
+                {/* Mobile compact list */}
+                <div className="divide-y divide-[#f0f2ed] sm:hidden">
+                  {patientsPerDoctor.slice(0, 5).map((doc) => (
+                    <Link
+                      key={doc.doctorId}
+                      href={`/doctors/${doc.doctorId}`}
+                      className="flex items-center justify-between gap-3 px-4 py-3 transition hover:bg-[#eef6f4]"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="break-words text-[13.5px] font-medium text-[#141c19]">
+                          {doc.name}
+                        </p>
+                        <p className="break-words text-[11.5px] text-[#596661]">
                           {doc.specialization}
-                        </td>
-                        <td className="px-5 py-3 text-right">
-                          <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#176e44] tabular-nums">
-                            <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
-                            {doc.patientCount}
-                          </span>
-                        </td>
+                        </p>
+                      </div>
+                      <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#176e44] tabular-nums">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
+                        {doc.patientCount}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+
+                {/* Desktop / Tablet table */}
+                <div className="hidden overflow-x-auto sm:block">
+                  <table className="w-full text-left text-[13px]">
+                    <thead>
+                      <tr className="border-b border-[#ecefe9] bg-[#f8f9f6] text-[11.5px] font-medium text-[#86938e]">
+                        <th className="px-5 py-2.5">Doctor</th>
+                        <th className="px-5 py-2.5">Specialization</th>
+                        <th className="px-5 py-2.5 text-right">Patients</th>
                       </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+                    </thead>
+                    <tbody className="divide-y divide-[#f0f2ed]">
+                      {patientsPerDoctor.slice(0, 5).map((doc) => (
+                        <tr
+                          key={doc.doctorId}
+                          className="transition hover:bg-[#eef6f4]"
+                        >
+                          <td className="px-5 py-3 font-medium text-[#141c19]">
+                            <Link
+                              href={`/doctors/${doc.doctorId}`}
+                              className="hover:text-[#0d5248] hover:underline"
+                            >
+                              {doc.name}
+                            </Link>
+                          </td>
+                          <td className="px-5 py-3 text-[#596661]">
+                            {doc.specialization}
+                          </td>
+                          <td className="px-5 py-3 text-right">
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#176e44] tabular-nums">
+                              <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
+                              {doc.patientCount}
+                            </span>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
             )}
           </section>
         </div>
       </div>
+
+      {/* Mobile Date Filter Bottom Sheet */}
+      {mobileFilterOpen && (
+        <MobileFilterSheet
+          open={mobileFilterOpen}
+          onClose={() => setMobileFilterOpen(false)}
+          title="Filter date range"
+          startDate={startDate}
+          endDate={endDate}
+          onApply={handleDateRangeApply}
+          onReset={() => handleDateRangeApply({ startDate: '', endDate: '' })}
+        />
+      )}
     </AppShell>
   );
 }

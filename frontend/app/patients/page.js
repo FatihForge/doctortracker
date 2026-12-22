@@ -18,6 +18,9 @@ import AppShell from '@/components/AppShell';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import ImageUpload from '@/components/ImageUpload';
+import MobileFilterSheet, {
+  MobileFilterTrigger,
+} from '@/components/MobileFilterSheet';
 import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
@@ -53,6 +56,12 @@ export default function PatientsPage() {
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
 
+  // Mobile Filter Sheet
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState('');
+  const [mobileCondition, setMobileCondition] = useState('');
+  const [mobileDoctorId, setMobileDoctorId] = useState('');
+
   // Edit Patient Modal
   const [editingPatient, setEditingPatient] = useState(null);
   const [editForm, setEditForm] = useState({
@@ -69,6 +78,10 @@ export default function PatientsPage() {
   });
   const [savingEdit, setSavingEdit] = useState(false);
   const [editError, setEditError] = useState('');
+  const [editDateBounds, setEditDateBounds] = useState({
+    todayStr: '',
+    oneMonthAheadStr: '',
+  });
 
   // Reassign Doctor Modal
   const [reassignTarget, setReassignTarget] = useState(null);
@@ -166,12 +179,38 @@ export default function PatientsPage() {
     });
   }
 
+  function openMobileFilterSheet() {
+    setMobileSearch(search);
+    setMobileCondition(condition);
+    setMobileDoctorId(doctorIdFilter);
+    setMobileFilterOpen(true);
+  }
+
+  function handleMobileFilterApply({ startDate: nextStart, endDate: nextEnd }) {
+    setSearch(mobileSearch);
+    setCondition(mobileCondition);
+    setDoctorIdFilter(mobileDoctorId);
+    setStartDate(nextStart);
+    setEndDate(nextEnd);
+    setPage(1);
+    fetchPatients(1, {
+      search: mobileSearch,
+      condition: mobileCondition,
+      doctorIdFilter: mobileDoctorId,
+      startDate: nextStart,
+      endDate: nextEnd,
+    });
+  }
+
   function handleResetFilters() {
     setSearch('');
     setCondition('');
     setDoctorIdFilter('');
     setStartDate('');
     setEndDate('');
+    setMobileSearch('');
+    setMobileCondition('');
+    setMobileDoctorId('');
     setPage(1);
     fetchPatients(1, {});
   }
@@ -183,6 +222,11 @@ export default function PatientsPage() {
       return;
     }
     setEditingPatient(patient);
+    const bounds = getDateBounds();
+    setEditDateBounds({
+      todayStr: bounds.todayStr,
+      oneMonthAheadStr: bounds.oneMonthAheadStr,
+    });
     setEditForm({
       name: patient.name || '',
       condition: patient.condition || '',
@@ -193,6 +237,7 @@ export default function PatientsPage() {
       bloodGroup: patient.bloodGroup || '',
       email: patient.email || '',
       photo: patient.photo || '',
+      visitDate: patient.visitDate ? String(patient.visitDate).slice(0, 10) : '',
       doctorId: patient.doctorId?._id || patient.doctorId || '',
     });
     setEditError('');
@@ -275,9 +320,14 @@ export default function PatientsPage() {
     }
   }
 
-  const hasActiveFilters = Boolean(
-    search.trim() || condition.trim() || doctorIdFilter || startDate || endDate
-  );
+  const activeFilterCount = [
+    search.trim(),
+    condition.trim(),
+    doctorIdFilter,
+    startDate || endDate,
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = activeFilterCount > 0;
 
   return (
     <AppShell
@@ -286,42 +336,55 @@ export default function PatientsPage() {
     >
       <div className="space-y-3">
         {/* Editorial Count Header + compact spacing */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <h2 className="text-[24px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
+        <div className="flex items-start justify-between gap-2 sm:items-center">
+          <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h2 className="text-[22px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
               <span className="font-bold tabular-nums">
                 {pagination?.total ?? patients.length}
               </span>{' '}
               <span className="font-normal text-[#5c6b65]">patients</span>
             </h2>
-            <p className="text-[12.5px] text-[#5c6b65]">
+            <p className="hidden text-[12.5px] text-[#5c6b65] sm:block">
               One record per person across every doctor and condition.
             </p>
           </div>
-          <Link
-            href="/doctors"
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#09473e] px-3.5 text-[13px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
-          >
-            <Stethoscope className="h-3.5 w-3.5" />
-            <span>Add via doctor</span>
-          </Link>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="md:hidden">
+              <MobileFilterTrigger
+                onClick={openMobileFilterSheet}
+                activeCount={activeFilterCount}
+              />
+            </div>
+            <Link
+              href="/doctors"
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#09473e] px-3 text-[12.5px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c] sm:h-9 sm:rounded-[10px] sm:px-3.5 sm:text-[13px]"
+            >
+              <Stethoscope className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Add via doctor</span>
+              <span className="sm:hidden">Add</span>
+            </Link>
+          </div>
         </div>
 
+        <p className="text-[12px] text-[#5c6b65] sm:hidden">
+          One record per person across every doctor and condition.
+        </p>
+
         {successMsg && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">
-            <span>{successMsg}</span>
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800 sm:px-4 sm:text-[13px]">
+            <span className="min-w-0 break-words">{successMsg}</span>
             <button
               type="button"
               onClick={() => setSuccessMsg('')}
-              className="text-xs font-semibold underline"
+              className="shrink-0 text-xs font-semibold underline"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* Unboxed Single-Row MediCore Toolbar */}
-        <form onSubmit={handleFilterSubmit} className="w-full">
+        {/* Unboxed Single-Row MediCore Toolbar (Desktop / Tablet) */}
+        <form onSubmit={handleFilterSubmit} className="hidden w-full md:block">
           <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between xl:gap-3">
             <DateRangeFilter
               startDate={startDate}
@@ -864,67 +927,103 @@ export default function PatientsPage() {
               {/* Mobile Cards */}
               <div className="divide-y divide-[#e6e8e4] md:hidden">
                 {patients.map((pat) => (
-                  <div key={pat._id} className="space-y-2.5 p-4">
+                  <div key={pat._id} className="space-y-2.5 p-3.5">
                     <div className="flex items-start justify-between gap-2">
                       <Link
                         href={`/patients/${pat._id}`}
-                        className="flex items-center gap-3"
+                        className="flex min-w-0 flex-1 items-start gap-2.5"
                       >
                         {pat.photo ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={pat.photo}
                             alt={pat.name}
-                            className="h-10 w-10 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                            className="h-10 w-10 shrink-0 rounded-full border border-[#e6e8e4] object-cover object-top"
                           />
                         ) : (
                           <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
                             {pat.name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <p className="font-semibold text-[#161e1c]">
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-[14px] font-semibold leading-snug text-[#161e1c]">
                             {pat.name}
                           </p>
-                          <span className="mt-0.5 inline-flex rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                            {pat.condition}
-                          </span>
+                          <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                            <span className="inline-flex max-w-full items-center gap-1 rounded-full bg-[#fef4e0] px-2 py-0.5 text-[11px] font-medium text-[#a16207]">
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d97706]" />
+                              <span className="break-words">{pat.condition}</span>
+                            </span>
+                            {pat.bloodGroup && (
+                              <span className="inline-flex rounded-full bg-[#fdecec] px-2 py-0.5 text-[10.5px] font-semibold text-[#b42318]">
+                                {pat.bloodGroup}
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </Link>
-                      <span className="text-xs text-[#87928e]">
+                      <span className="shrink-0 text-[11px] text-[#87928e] tabular-nums">
                         {new Date(pat.createdAt).toLocaleDateString()}
                       </span>
                     </div>
 
-                    <div className="space-y-1 text-xs text-[#5c6864]">
-                      <p>
-                        Age: {pat.age ?? '—'}
-                        {pat.bloodGroup ? ` • Blood: ${pat.bloodGroup}` : ''}
+                    <div className="grid grid-cols-1 gap-1 rounded-xl bg-[#f7faf8] px-3 py-2 text-[12px] text-[#4b5a54]">
+                      <p className="break-words tabular-nums">
+                        <span className="font-medium text-[#7c8a85]">Age: </span>
+                        {pat.age !== undefined ? `${pat.age}y` : '—'}
+                        {pat.gender ? ` · ${pat.gender}` : ''}
+                        {pat.visitDate
+                          ? ` · Visit: ${new Date(pat.visitDate).toLocaleDateString()}`
+                          : ''}
                       </p>
-                      <p>Mobile: {pat.phone || '—'}</p>
-                      <p>Address: {pat.address || '—'}</p>
-                      {pat.email && <p>Email: {pat.email}</p>}
-                      <p className="flex items-center gap-1.5 pt-0.5">
-                        <Stethoscope className="h-3.5 w-3.5 text-[#0e4d45]" />
-                        {pat.doctorId
-                          ? `${pat.doctorId.name} (${pat.doctorId.specialization})`
-                          : 'Unassigned'}
+                      <p className="break-all tabular-nums">
+                        <span className="font-medium text-[#7c8a85]">Mobile: </span>
+                        {pat.phone || '—'}
+                      </p>
+                      <p className="break-words">
+                        <span className="font-medium text-[#7c8a85]">Address: </span>
+                        {pat.address || '—'}
+                      </p>
+                      {pat.email && (
+                        <p className="break-all">
+                          <span className="font-medium text-[#7c8a85]">Email: </span>
+                          {pat.email}
+                        </p>
+                      )}
+                      <p className="flex min-w-0 items-start gap-1.5 pt-0.5">
+                        <Stethoscope className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#0e4d45]" />
+                        <span className="break-words font-medium text-[#141c19]">
+                          {pat.doctorId
+                            ? `${pat.doctorId.name} (${pat.doctorId.specialization})`
+                            : 'Unassigned'}
+                        </span>
                       </p>
                     </div>
 
-                    <div className="flex gap-2 pt-1">
+                    <div className="flex items-center gap-1.5 pt-0.5">
+                      <Link
+                        href={`/patients/${pat._id}`}
+                        aria-label={`View ${pat.name}`}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e6e8e4] bg-white text-[#3f4d47] transition hover:bg-[#f0f4f1]"
+                      >
+                        <Eye className="h-4 w-4 text-[#0e4d45]" />
+                      </Link>
                       <button
                         type="button"
                         onClick={() => toggleInlineEdit(pat)}
-                        className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
+                        className={`flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border px-2 text-[12px] font-medium transition ${
+                          editingPatient?._id === pat._id
+                            ? 'border-[#09473e] bg-[#09473e] text-white'
+                            : 'border-[#e6e8e4] bg-white text-[#161e1c]'
+                        }`}
                       >
-                        <Pencil className="h-3.5 w-3.5 text-[#0e4d45]" />
+                        <Pencil className="h-3.5 w-3.5" />
                         {editingPatient?._id === pat._id ? 'Close' : 'Edit'}
                       </button>
                       <button
                         type="button"
                         onClick={() => openReassignModal(pat)}
-                        className="flex flex-1 items-center justify-center gap-1 rounded-xl border border-[#e6e8e4] bg-white px-3 py-2 text-xs font-medium text-[#161e1c]"
+                        className="flex h-10 flex-1 items-center justify-center gap-1 rounded-xl border border-[#e6e8e4] bg-white px-2 text-[12px] font-medium text-[#161e1c]"
                       >
                         <ArrowRightLeft className="h-3.5 w-3.5 text-[#0e4d45]" />
                         Reassign
@@ -935,16 +1034,17 @@ export default function PatientsPage() {
                           setDeleteError('');
                           setPatientToDelete(pat);
                         }}
-                        className="inline-flex items-center justify-center rounded-xl border border-red-200 bg-white px-3 py-2 text-xs font-medium text-red-600"
+                        aria-label={`Delete ${pat.name}`}
+                        className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600"
                       >
-                        <Trash2 className="h-3.5 w-3.5" />
+                        <Trash2 className="h-4 w-4" />
                       </button>
                     </div>
 
                     {editingPatient?._id === pat._id && (
                       <form
                         onSubmit={handleSaveEdit}
-                        className="mt-3 space-y-3 rounded-xl border border-[#dce6df] bg-[#f8faf8] p-3.5"
+                        className="mt-2.5 space-y-3 rounded-xl border border-[#dce6df] bg-[#f8faf8] p-3"
                       >
                         {editError && (
                           <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
@@ -968,7 +1068,7 @@ export default function PatientsPage() {
                               setEditForm({ ...editForm, name: e.target.value })
                             }
                             placeholder="Patient name *"
-                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                            className="h-10 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
                           />
                           <input
                             type="text"
@@ -981,35 +1081,115 @@ export default function PatientsPage() {
                               })
                             }
                             placeholder="Condition *"
-                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                            className="h-10 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
                           />
+                          <div className="grid grid-cols-2 gap-2">
+                            <input
+                              type="tel"
+                              inputMode="numeric"
+                              required
+                              maxLength={16}
+                              pattern={PHONE_PATTERN}
+                              value={editForm.phone}
+                              onChange={(e) =>
+                                setEditForm({
+                                  ...editForm,
+                                  phone: sanitizePhoneInput(e.target.value),
+                                })
+                              }
+                              placeholder="Mobile *"
+                              className="h-10 min-w-0 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
+                            />
+                            <input
+                              type="number"
+                              required
+                              min={0}
+                              max={150}
+                              value={editForm.age}
+                              onChange={(e) =>
+                                setEditForm({ ...editForm, age: e.target.value })
+                              }
+                              placeholder="Age *"
+                              className="h-10 min-w-0 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
+                            />
+                          </div>
+                          <div className="grid grid-cols-2 gap-2">
+                            <select
+                              value={editForm.gender}
+                              onChange={(e) =>
+                                setEditForm({
+                                  ...editForm,
+                                  gender: e.target.value,
+                                })
+                              }
+                              aria-label="Gender"
+                              className="h-10 min-w-0 rounded-xl border border-[#e5e8e2] bg-white px-2.5 text-[13px] outline-none focus:border-[#0d5248]"
+                            >
+                              <option value="">Gender</option>
+                              {GENDERS.map((g) => (
+                                <option key={g} value={g}>
+                                  {g}
+                                </option>
+                              ))}
+                            </select>
+                            <select
+                              value={editForm.bloodGroup}
+                              onChange={(e) =>
+                                setEditForm({
+                                  ...editForm,
+                                  bloodGroup: e.target.value,
+                                })
+                              }
+                              aria-label="Blood group"
+                              className="h-10 min-w-0 rounded-xl border border-[#e5e8e2] bg-white px-2.5 text-[13px] outline-none focus:border-[#0d5248]"
+                            >
+                              <option value="">Blood</option>
+                              {BLOOD_GROUPS.map((bg) => (
+                                <option key={bg} value={bg}>
+                                  {bg}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
                           <input
-                            type="tel"
-                            inputMode="numeric"
-                            required
-                            maxLength={16}
-                            pattern={PHONE_PATTERN}
-                            value={editForm.phone}
+                            type="email"
+                            value={editForm.email}
+                            onChange={(e) =>
+                              setEditForm({ ...editForm, email: e.target.value })
+                            }
+                            placeholder="Email (optional)"
+                            className="h-10 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
+                          />
+                          <select
+                            value={editForm.doctorId}
                             onChange={(e) =>
                               setEditForm({
                                 ...editForm,
-                                phone: sanitizePhoneInput(e.target.value),
+                                doctorId: e.target.value,
                               })
                             }
-                            placeholder="Mobile *"
-                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
-                          />
+                            aria-label="Assigned doctor"
+                            className="h-10 w-full rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
+                          >
+                            {doctors.map((doc) => (
+                              <option key={doc._id} value={doc._id}>
+                                {doc.name} ({doc.specialization})
+                              </option>
+                            ))}
+                          </select>
                           <input
-                            type="number"
-                            required
-                            min={0}
-                            max={150}
-                            value={editForm.age}
+                            type="date"
+                            min={editDateBounds.todayStr || undefined}
+                            max={editDateBounds.oneMonthAheadStr || undefined}
+                            value={editForm.visitDate || ''}
                             onChange={(e) =>
-                              setEditForm({ ...editForm, age: e.target.value })
+                              setEditForm({
+                                ...editForm,
+                                visitDate: e.target.value,
+                              })
                             }
-                            placeholder="Age *"
-                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                            aria-label="Visit date"
+                            className="h-10 w-full rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
                           />
                           <input
                             type="text"
@@ -1022,21 +1202,21 @@ export default function PatientsPage() {
                               })
                             }
                             placeholder="Address *"
-                            className="rounded-xl border border-[#e5e8e2] bg-white px-3 py-2 text-xs outline-none focus:border-[#0d5248]"
+                            className="h-10 rounded-xl border border-[#e5e8e2] bg-white px-3 text-[13px] outline-none focus:border-[#0d5248]"
                           />
                         </div>
                         <div className="flex justify-end gap-2 pt-1">
                           <button
                             type="button"
                             onClick={() => setEditingPatient(null)}
-                            className="rounded-lg border border-[#e5e8e2] bg-white px-3 py-1.5 text-xs font-medium text-[#141c19]"
+                            className="h-10 rounded-xl border border-[#e5e8e2] bg-white px-4 text-[12.5px] font-medium text-[#141c19]"
                           >
                             Cancel
                           </button>
                           <button
                             type="submit"
                             disabled={savingEdit}
-                            className="rounded-lg bg-[#0d5248] px-3.5 py-1.5 text-xs font-semibold text-white"
+                            className="h-10 rounded-xl bg-[#0d5248] px-4 text-[12.5px] font-semibold text-white disabled:opacity-60"
                           >
                             {savingEdit ? 'Saving...' : 'Save'}
                           </button>
@@ -1055,6 +1235,75 @@ export default function PatientsPage() {
           />
         </div>
       </div>
+
+      {/* Mobile Filter Bottom Sheet */}
+      {mobileFilterOpen && (
+        <MobileFilterSheet
+          open={mobileFilterOpen}
+          onClose={() => setMobileFilterOpen(false)}
+          title="Filter patients"
+          startDate={startDate}
+          endDate={endDate}
+          onApply={handleMobileFilterApply}
+          onReset={handleResetFilters}
+        >
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Search patient
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={mobileSearch}
+                  onChange={(e) => setMobileSearch(e.target.value)}
+                  placeholder="Name, phone, address..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-3 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Condition
+              </label>
+              <div className="relative">
+                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={mobileCondition}
+                  onChange={(e) => setMobileCondition(e.target.value)}
+                  placeholder="e.g. Diabetes, Asthma..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-3 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Assigned doctor
+              </label>
+              <div className="relative">
+                <Stethoscope className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <select
+                  value={mobileDoctorId}
+                  onChange={(e) => setMobileDoctorId(e.target.value)}
+                  className="h-10 w-full appearance-none truncate rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-8 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                >
+                  <option value="">All doctors</option>
+                  {doctors.map((doc) => (
+                    <option key={doc._id} value={doc._id}>
+                      {doc.name}
+                    </option>
+                  ))}
+                </select>
+                <ChevronDown className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+              </div>
+            </div>
+          </div>
+        </MobileFilterSheet>
+      )}
 
       {/* Reassign Doctor Modal */}
       <Modal
@@ -1096,14 +1345,14 @@ export default function PatientsPage() {
             <button
               type="button"
               onClick={() => setReassignTarget(null)}
-              className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2] sm:min-h-0"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={reassigning}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60 sm:min-h-0"
             >
               {reassigning ? 'Reassigning...' : 'Confirm Reassignment'}
             </button>

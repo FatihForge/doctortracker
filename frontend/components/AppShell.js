@@ -51,12 +51,16 @@ export default function AppShell({
   const router = useRouter();
   const { admin, loading } = useAuth();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [navHidden, setNavHidden] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [quickQuery, setQuickQuery] = useState('');
   const [searchResults, setSearchResults] = useState({ doctors: [], patients: [] });
   const [searchLoading, setSearchLoading] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const searchBoxRef = useRef(null);
+  const mobileSearchRef = useRef(null);
+  const lastScrollYRef = useRef(0);
 
   useEffect(() => {
     const q = quickQuery.trim();
@@ -91,18 +95,61 @@ export default function AppShell({
     };
   }, [quickQuery]);
 
+  // Body scroll lock when mobile sidebar is open
+  useEffect(() => {
+    if (!mobileNavOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [mobileNavOpen]);
+
+  // Smart mobile navbar hide on scroll down / show on scroll up
+  useEffect(() => {
+    lastScrollYRef.current = window.scrollY;
+    let ticking = false;
+
+    function handleScroll() {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        const currentY = window.scrollY;
+        const delta = currentY - lastScrollYRef.current;
+
+        if (mobileNavOpen || mobileSearchOpen || currentY < 60) {
+          setNavHidden(false);
+        } else if (delta > 8 && currentY > 80) {
+          setNavHidden(true);
+        } else if (delta < -8) {
+          setNavHidden(false);
+        }
+
+        lastScrollYRef.current = currentY;
+        ticking = false;
+      });
+    }
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [mobileNavOpen, mobileSearchOpen]);
+
   useEffect(() => {
     function handleOutsideClick(event) {
-      if (
-        searchBoxRef.current &&
-        !searchBoxRef.current.contains(event.target)
-      ) {
+      const inDesktopSearch =
+        searchBoxRef.current && searchBoxRef.current.contains(event.target);
+      const inMobileSearch =
+        mobileSearchRef.current &&
+        mobileSearchRef.current.contains(event.target);
+      if (!inDesktopSearch && !inMobileSearch) {
         setSearchOpen(false);
       }
     }
     function handleKeyDown(event) {
       if (event.key === 'Escape') {
         setSearchOpen(false);
+        setMobileSearchOpen(false);
+        setMobileNavOpen(false);
       }
     }
     document.addEventListener('mousedown', handleOutsideClick);
@@ -127,6 +174,7 @@ export default function AppShell({
     const q = quickQuery.trim();
     if (!q) return;
     setSearchOpen(false);
+    setMobileSearchOpen(false);
     router.push(`/patients?search=${encodeURIComponent(q)}`);
   }
 
@@ -198,10 +246,10 @@ export default function AppShell({
           <button
             type="button"
             onClick={() => setMobileNavOpen(false)}
-            className="rounded-lg p-1.5 text-[#596661] hover:bg-white lg:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#596661] transition hover:bg-white hover:text-[#141c19] lg:hidden"
             aria-label="Close navigation"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
         </div>
 
@@ -286,44 +334,77 @@ export default function AppShell({
         {sidebarContent}
       </aside>
 
-      {/* Mobile Drawer */}
-      {mobileNavOpen && (
-        <div className="fixed inset-0 z-40 flex lg:hidden">
-          <div
-            className="fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px]"
-            onClick={() => setMobileNavOpen(false)}
-          />
-          <aside className="relative z-50 w-[264px] max-w-[85vw] bg-[#ebf0ec] shadow-2xl">
-            {sidebarContent}
-          </aside>
-        </div>
-      )}
+      {/* Mobile Drawer — smooth slide-in/out with backdrop */}
+      <div
+        className={`fixed inset-0 z-40 lg:hidden ${
+          mobileNavOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        aria-hidden={!mobileNavOpen}
+      >
+        <div
+          className={`fixed inset-0 bg-[#0f1715]/45 backdrop-blur-[1px] transition-opacity duration-250 ease-out ${
+            mobileNavOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setMobileNavOpen(false)}
+        />
+        <aside
+          role="dialog"
+          aria-modal={mobileNavOpen ? 'true' : undefined}
+          aria-label="Mobile navigation"
+          className={`fixed inset-y-0 left-0 z-50 w-[272px] max-w-[85vw] bg-[#ebf0ec] shadow-2xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            mobileNavOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {sidebarContent}
+        </aside>
+      </div>
 
       {/* Main Framed Workspace */}
-      <div className="flex min-h-screen min-w-0 flex-col p-2 sm:p-3 lg:py-3 lg:pl-[238px] lg:pr-3">
-        <div className="flex min-h-[calc(100vh-24px)] flex-1 flex-col rounded-[22px] border border-[#cfd7d1] bg-[#f7faf8] shadow-[0_2px_8px_rgba(15,23,21,0.06)]">
-          {/* Top Bar */}
-          <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between gap-3 rounded-t-[22px] border-b border-[#d5ddd7] bg-white/95 px-4 backdrop-blur-sm sm:px-6">
-            <div className="flex min-w-0 items-center gap-3">
+      <div className="flex min-h-screen min-w-0 flex-col p-1.5 sm:p-3 lg:py-3 lg:pl-[238px] lg:pr-3">
+        <div className="flex min-h-[calc(100vh-12px)] min-w-0 flex-1 flex-col rounded-[18px] border border-[#cfd7d1] bg-[#f7faf8] shadow-[0_2px_8px_rgba(15,23,21,0.06)] sm:min-h-[calc(100vh-24px)] sm:rounded-[22px]">
+          {/* Top Bar — smart hide on scroll down for mobile only */}
+          <header
+            className={`sticky top-0 z-30 flex h-[56px] items-center justify-between gap-2 rounded-t-[18px] border-b border-[#d5ddd7] bg-white/95 px-3 backdrop-blur-sm transition-transform duration-250 ease-out sm:h-[60px] sm:gap-3 sm:rounded-t-[22px] sm:px-6 ${
+              navHidden ? '-translate-y-full lg:translate-y-0' : 'translate-y-0'
+            }`}
+          >
+            <div className="flex min-w-0 items-center gap-2 sm:gap-3">
               <button
                 type="button"
                 onClick={() => setMobileNavOpen(true)}
-                className="rounded-xl border border-[#e5e8e2] bg-white p-2 text-[#141c19] hover:bg-[#f4f5f1] lg:hidden"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] lg:hidden"
                 aria-label="Open navigation"
               >
-                <Menu className="h-4 w-4" />
+                <Menu className="h-[18px] w-[18px]" />
               </button>
               <div className="min-w-0">
-                <p className="truncate text-[11px] font-medium leading-tight text-[#86938e]">
+                <p className="truncate text-[10.5px] font-medium leading-tight text-[#86938e] sm:text-[11px]">
                   {sectionLabel}
                 </p>
-                <h1 className="truncate text-[17px] font-semibold leading-tight tracking-tight text-[#141c19]">
+                <h1 className="truncate text-[15.5px] font-semibold leading-tight tracking-tight text-[#141c19] sm:text-[17px]">
                   {title}
                 </h1>
               </div>
             </div>
 
-            <div className="flex shrink-0 items-center gap-2.5">
+            <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
+              {/* Mobile Search Toggle */}
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileSearchOpen((prev) => !prev);
+                  setSearchOpen(false);
+                }}
+                aria-label={mobileSearchOpen ? 'Close search' : 'Search'}
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[#e5e8e2] bg-white text-[#141c19] transition hover:bg-[#f4f5f1] md:hidden"
+              >
+                {mobileSearchOpen ? (
+                  <X className="h-4 w-4" />
+                ) : (
+                  <Search className="h-4 w-4" />
+                )}
+              </button>
+
               <div ref={searchBoxRef} className="relative hidden md:block">
                 <form onSubmit={handleQuickSearch} className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#86938e]" />
@@ -480,8 +561,159 @@ export default function AppShell({
             </div>
           </header>
 
-          <main className="w-full flex-1 px-4 py-4 sm:px-6 sm:py-4">
-            <div className="animate-panel mx-auto w-full max-w-[1260px]">
+          {/* Mobile expandable search panel */}
+          {mobileSearchOpen && (
+            <div
+              ref={mobileSearchRef}
+              className="sticky top-[56px] z-30 border-b border-[#d5ddd7] bg-white px-3 py-2.5 shadow-sm md:hidden"
+            >
+              <form onSubmit={handleQuickSearch} className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  autoFocus
+                  value={quickQuery}
+                  onFocus={() => {
+                    if (quickQuery.trim()) setSearchOpen(true);
+                  }}
+                  onChange={(e) => {
+                    const val = e.target.value;
+                    setQuickQuery(val);
+                    if (!val.trim()) {
+                      setSearchOpen(false);
+                      setSearchResults({ doctors: [], patients: [] });
+                    }
+                  }}
+                  placeholder="Search doctors, patients, phone..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-9 text-[13.5px] text-[#141c19] placeholder:text-[#86938e] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+                {quickQuery && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuickQuery('');
+                      setSearchOpen(false);
+                      setSearchResults({ doctors: [], patients: [] });
+                    }}
+                    aria-label="Clear search"
+                    className="absolute right-2 top-1/2 inline-flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-[#86938e] hover:bg-[#ecefe9]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </form>
+
+              {searchOpen && quickQuery.trim() && (
+                <div className="mt-2 max-h-[55vh] overflow-y-auto rounded-xl border border-[#e5e8e2] bg-white p-1.5 shadow-lg">
+                  {searchLoading ? (
+                    <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                      Searching...
+                    </div>
+                  ) : searchResults.doctors.length === 0 &&
+                    searchResults.patients.length === 0 ? (
+                    <div className="px-3 py-4 text-center text-xs text-[#86938e]">
+                      No matching doctors or patients found.
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      {searchResults.doctors.length > 0 && (
+                        <div>
+                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                            Doctors ({searchResults.doctors.length})
+                          </p>
+                          <div className="space-y-0.5">
+                            {searchResults.doctors.map((doc) => (
+                              <Link
+                                key={doc._id}
+                                href={`/doctors/${doc._id}`}
+                                onClick={() => {
+                                  setSearchOpen(false);
+                                  setMobileSearchOpen(false);
+                                }}
+                                className="flex items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-[#eef6f4]"
+                              >
+                                {doc.photo ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={doc.photo}
+                                    alt={doc.name}
+                                    className="h-8 w-8 shrink-0 rounded-full object-cover object-top"
+                                  />
+                                ) : (
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e9f3f0] text-[10.5px] font-semibold text-[#0d5248]">
+                                    {doc.name.slice(0, 2).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[13px] font-medium text-[#141c19]">
+                                    {doc.name}
+                                  </p>
+                                  <p className="truncate text-[11px] text-[#596661]">
+                                    {doc.specialization} · {doc.hospital}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {searchResults.patients.length > 0 && (
+                        <div
+                          className={
+                            searchResults.doctors.length > 0
+                              ? 'border-t border-[#f0f2ed] pt-2'
+                              : ''
+                          }
+                        >
+                          <p className="px-2 py-1 text-[10.5px] font-semibold tracking-wider text-[#86938e] uppercase">
+                            Patients ({searchResults.patients.length})
+                          </p>
+                          <div className="space-y-0.5">
+                            {searchResults.patients.map((pat) => (
+                              <Link
+                                key={pat._id}
+                                href={`/patients/${pat._id}`}
+                                onClick={() => {
+                                  setSearchOpen(false);
+                                  setMobileSearchOpen(false);
+                                }}
+                                className="flex items-center gap-2.5 rounded-xl px-2 py-2 hover:bg-[#eef6f4]"
+                              >
+                                {pat.photo ? (
+                                  // eslint-disable-next-line @next/next/no-img-element
+                                  <img
+                                    src={pat.photo}
+                                    alt={pat.name}
+                                    className="h-8 w-8 shrink-0 rounded-full object-cover object-top"
+                                  />
+                                ) : (
+                                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#fef4e0] text-[10.5px] font-semibold text-[#a16207]">
+                                    {pat.name.slice(0, 2).toUpperCase()}
+                                  </div>
+                                )}
+                                <div className="min-w-0 flex-1">
+                                  <p className="truncate text-[13px] font-medium text-[#141c19]">
+                                    {pat.name}
+                                  </p>
+                                  <p className="truncate text-[11px] text-[#596661]">
+                                    {pat.phone} · {pat.condition}
+                                  </p>
+                                </div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+
+          <main className="w-full min-w-0 flex-1 px-3 py-3 sm:px-6 sm:py-4">
+            <div className="animate-panel mx-auto w-full min-w-0 max-w-[1260px]">
               {children}
             </div>
           </main>

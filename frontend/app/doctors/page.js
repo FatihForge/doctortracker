@@ -18,6 +18,9 @@ import AppShell from '@/components/AppShell';
 import ConfirmDialog from '@/components/ConfirmDialog';
 import DateRangeFilter from '@/components/DateRangeFilter';
 import ImageUpload from '@/components/ImageUpload';
+import MobileFilterSheet, {
+  MobileFilterTrigger,
+} from '@/components/MobileFilterSheet';
 import Modal from '@/components/Modal';
 import Pagination from '@/components/Pagination';
 import { getErrorMessage } from '@/lib/api';
@@ -51,6 +54,12 @@ export default function DoctorsPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [page, setPage] = useState(1);
+
+  // Mobile Filter Sheet
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
+  const [mobileSearch, setMobileSearch] = useState('');
+  const [mobileSpecialization, setMobileSpecialization] = useState('');
+  const [mobileHospital, setMobileHospital] = useState('');
 
   // Create Doctor Modal
   const [doctorModalOpen, setDoctorModalOpen] = useState(false);
@@ -124,12 +133,38 @@ export default function DoctorsPage() {
     fetchDoctors(1, { search, specialization, hospital, startDate, endDate });
   }
 
+  function openMobileFilterSheet() {
+    setMobileSearch(search);
+    setMobileSpecialization(specialization);
+    setMobileHospital(hospital);
+    setMobileFilterOpen(true);
+  }
+
+  function handleMobileFilterApply({ startDate: nextStart, endDate: nextEnd }) {
+    setSearch(mobileSearch);
+    setSpecialization(mobileSpecialization);
+    setHospital(mobileHospital);
+    setStartDate(nextStart);
+    setEndDate(nextEnd);
+    setPage(1);
+    fetchDoctors(1, {
+      search: mobileSearch,
+      specialization: mobileSpecialization,
+      hospital: mobileHospital,
+      startDate: nextStart,
+      endDate: nextEnd,
+    });
+  }
+
   function handleResetFilters() {
     setSearch('');
     setSpecialization('');
     setHospital('');
     setStartDate('');
     setEndDate('');
+    setMobileSearch('');
+    setMobileSpecialization('');
+    setMobileHospital('');
     setPage(1);
     fetchDoctors(1, {});
   }
@@ -186,13 +221,14 @@ export default function DoctorsPage() {
     }
   }
 
-  const hasActiveFilters = Boolean(
-    search.trim() ||
-      specialization.trim() ||
-      hospital.trim() ||
-      startDate ||
-      endDate
-  );
+  const activeFilterCount = [
+    search.trim(),
+    specialization.trim(),
+    hospital.trim(),
+    startDate || endDate,
+  ].filter(Boolean).length;
+
+  const hasActiveFilters = activeFilterCount > 0;
 
   return (
     <AppShell
@@ -201,43 +237,56 @@ export default function DoctorsPage() {
     >
       <div className="space-y-3">
         {/* Editorial Count Header + compact spacing */}
-        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
-            <h2 className="text-[24px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
+        <div className="flex items-start justify-between gap-2 sm:items-center">
+          <div className="min-w-0 flex flex-wrap items-baseline gap-x-3 gap-y-0.5">
+            <h2 className="text-[22px] leading-tight tracking-tight text-[#0f1715] sm:text-[26px]">
               <span className="font-bold tabular-nums">
                 {pagination?.total ?? doctors.length}
               </span>{' '}
               <span className="font-normal text-[#5c6b65]">doctors</span>
             </h2>
-            <p className="text-[12.5px] text-[#5c6b65]">
+            <p className="hidden text-[12.5px] text-[#5c6b65] sm:block">
               One profile per practitioner with full patient roster.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={openCreateDoctorModal}
-            className="inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-[10px] bg-[#09473e] px-3.5 text-[13px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c]"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>Add doctor</span>
-          </button>
+          <div className="flex shrink-0 items-center gap-2">
+            <div className="md:hidden">
+              <MobileFilterTrigger
+                onClick={openMobileFilterSheet}
+                activeCount={activeFilterCount}
+              />
+            </div>
+            <button
+              type="button"
+              onClick={openCreateDoctorModal}
+              className="inline-flex h-10 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#09473e] px-3 text-[12.5px] font-semibold text-white shadow-[0_2px_4px_rgba(9,71,62,0.24)] transition hover:bg-[#06332c] sm:h-9 sm:rounded-[10px] sm:px-3.5 sm:text-[13px]"
+            >
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span className="hidden sm:inline">Add doctor</span>
+              <span className="sm:hidden">Add</span>
+            </button>
+          </div>
         </div>
 
+        <p className="text-[12px] text-[#5c6b65] sm:hidden">
+          One profile per practitioner with full patient roster.
+        </p>
+
         {successMsg && (
-          <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-[13px] text-emerald-800">
-            <span>{successMsg}</span>
+          <div className="flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3.5 py-2.5 text-[12.5px] text-emerald-800 sm:px-4 sm:text-[13px]">
+            <span className="min-w-0 break-words">{successMsg}</span>
             <button
               type="button"
               onClick={() => setSuccessMsg('')}
-              className="text-xs font-semibold underline"
+              className="shrink-0 text-xs font-semibold underline"
             >
               Dismiss
             </button>
           </div>
         )}
 
-        {/* Unboxed Single-Row MediCore Toolbar */}
-        <form onSubmit={handleFilterSubmit} className="w-full">
+        {/* Unboxed Single-Row MediCore Toolbar (Desktop / Tablet) */}
+        <form onSubmit={handleFilterSubmit} className="hidden w-full md:block">
           <div className="flex flex-col gap-2.5 xl:flex-row xl:flex-nowrap xl:items-center xl:justify-between xl:gap-3">
             <DateRangeFilter
               startDate={startDate}
@@ -356,31 +405,33 @@ export default function DoctorsPage() {
                   <Link
                     key={doc._id}
                     href={`/doctors/${doc._id}`}
-                    className="group medicore-card flex flex-col justify-between rounded-[18px] p-5 transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5248]/45 hover:shadow-[0_12px_28px_-14px_rgba(13,82,72,0.28)]"
+                    className="group medicore-card flex min-w-0 flex-col justify-between rounded-[18px] p-4 transition duration-200 hover:-translate-y-0.5 hover:border-[#0d5248]/45 hover:shadow-[0_12px_28px_-14px_rgba(13,82,72,0.28)] sm:p-5"
                   >
-                    <div>
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex min-w-0 items-center gap-3.5">
+                    <div className="min-w-0">
+                      <div className="flex items-start justify-between gap-2.5 sm:gap-3">
+                        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-3.5">
                           {doc.photo ? (
                             // eslint-disable-next-line @next/next/no-img-element
                             <img
                               src={doc.photo}
                               alt={doc.name}
-                              className="h-14 w-14 shrink-0 rounded-2xl object-cover object-top ring-1 ring-black/5 transition duration-200 group-hover:ring-[#0d5248]/30"
+                              className="h-12 w-12 shrink-0 rounded-2xl object-cover object-top ring-1 ring-black/5 transition duration-200 group-hover:ring-[#0d5248]/30 sm:h-14 sm:w-14"
                             />
                           ) : (
-                            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#e9f3f0] text-sm font-semibold text-[#0d5248]">
+                            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#e9f3f0] text-sm font-semibold text-[#0d5248] sm:h-14 sm:w-14">
                               {initials || 'DR'}
                             </div>
                           )}
 
-                          <div className="min-w-0">
-                            <h3 className="truncate text-[15px] font-semibold text-[#141c19] transition group-hover:text-[#0d5248]">
+                          <div className="min-w-0 flex-1">
+                            <h3 className="break-words text-[14.5px] font-semibold leading-snug text-[#141c19] transition group-hover:text-[#0d5248] sm:truncate sm:text-[15px]">
                               {doc.name}
                             </h3>
-                            <span className="mt-1 inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-medium text-[#176e44]">
-                              <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
-                              {doc.specialization}
+                            <span className="mt-1 inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11px] font-medium text-[#176e44] sm:text-[11.5px]">
+                              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#176e44]" />
+                              <span className="break-words sm:truncate">
+                                {doc.specialization}
+                              </span>
                             </span>
                           </div>
                         </div>
@@ -388,23 +439,27 @@ export default function DoctorsPage() {
                         <ArrowUpRight className="h-4 w-4 shrink-0 text-[#98a39f] transition duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#0d5248]" />
                       </div>
 
-                      <div className="mt-4 space-y-1.5 text-[12.5px] text-[#596661]">
-                        <p className="flex items-center gap-2 truncate">
-                          <Building2 className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
-                          <span className="truncate">{doc.hospital}</span>
+                      <div className="mt-3.5 space-y-1.5 text-[12px] text-[#596661] sm:mt-4 sm:text-[12.5px]">
+                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
+                          <Building2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86938e] sm:mt-0" />
+                          <span className="break-words sm:truncate">
+                            {doc.hospital}
+                          </span>
                         </p>
-                        <p className="flex items-center gap-2 tabular-nums">
+                        <p className="flex min-w-0 items-center gap-2 tabular-nums">
                           <Phone className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
-                          <span>{doc.phone}</span>
+                          <span className="break-all">{doc.phone}</span>
                         </p>
-                        <p className="flex items-center gap-2 truncate">
-                          <Mail className="h-3.5 w-3.5 shrink-0 text-[#86938e]" />
-                          <span className="truncate">{doc.email}</span>
+                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
+                          <Mail className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#86938e] sm:mt-0" />
+                          <span className="break-all sm:truncate">
+                            {doc.email}
+                          </span>
                         </p>
                       </div>
                     </div>
 
-                    <div className="mt-4 flex items-center justify-between border-t border-[#f0f2ed] pt-3.5">
+                    <div className="mt-3.5 flex items-center justify-between border-t border-[#f0f2ed] pt-3 sm:mt-4 sm:pt-3.5">
                       <span className="text-[12px] font-medium text-[#86938e] transition group-hover:text-[#0d5248]">
                         View full profile
                       </span>
@@ -417,7 +472,7 @@ export default function DoctorsPage() {
                           setDeleteDoctorError('');
                           setDoctorToDelete(doc);
                         }}
-                        className="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-red-200 bg-white text-red-600 transition hover:bg-red-50"
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-red-200 bg-white text-red-600 transition hover:bg-red-50 sm:h-8 sm:w-8 sm:rounded-lg"
                         aria-label={`Delete ${doc.name}`}
                         title="Delete doctor"
                       >
@@ -438,6 +493,69 @@ export default function DoctorsPage() {
           </div>
         )}
       </div>
+
+      {/* Mobile Filter Bottom Sheet */}
+      {mobileFilterOpen && (
+        <MobileFilterSheet
+          open={mobileFilterOpen}
+          onClose={() => setMobileFilterOpen(false)}
+          title="Filter doctors"
+          startDate={startDate}
+          endDate={endDate}
+          onApply={handleMobileFilterApply}
+          onReset={handleResetFilters}
+        >
+          <div className="space-y-3">
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Search doctor
+              </label>
+              <div className="relative">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={mobileSearch}
+                  onChange={(e) => setMobileSearch(e.target.value)}
+                  placeholder="Name, phone, email..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-3 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Specialization
+              </label>
+              <div className="relative">
+                <SlidersHorizontal className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={mobileSpecialization}
+                  onChange={(e) => setMobileSpecialization(e.target.value)}
+                  placeholder="e.g. Cardiology, Neurology..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-3 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label className="mb-1 block text-[12px] font-semibold text-[#3f4d47]">
+                Hospital
+              </label>
+              <div className="relative">
+                <Building2 className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#86938e]" />
+                <input
+                  type="text"
+                  value={mobileHospital}
+                  onChange={(e) => setMobileHospital(e.target.value)}
+                  placeholder="Hospital name..."
+                  className="h-10 w-full rounded-xl border border-[#cfd7d1] bg-[#f7faf8] pl-9 pr-3 text-[13px] text-[#0f1715] outline-none focus:border-[#09473e] focus:bg-white"
+                />
+              </div>
+            </div>
+          </div>
+        </MobileFilterSheet>
+      )}
 
       {/* Create Doctor Modal */}
       <Modal
@@ -558,14 +676,14 @@ export default function DoctorsPage() {
             <button
               type="button"
               onClick={() => setDoctorModalOpen(false)}
-              className="rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl border border-[#e6e8e4] bg-white px-4 py-2 text-sm font-medium text-[#161e1c] hover:bg-[#f4f5f2] sm:min-h-0"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={savingDoctor}
-              className="rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60"
+              className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white hover:bg-[#0a3b35] disabled:opacity-60 sm:min-h-0"
             >
               {savingDoctor ? 'Saving...' : 'Create Doctor'}
             </button>

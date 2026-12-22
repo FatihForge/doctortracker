@@ -66,7 +66,7 @@ export default function ImageUpload({
             </div>
           )}
 
-          <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3 text-xs font-medium text-[#141c19] transition hover:bg-[#f4f5f1]">
+          <label className="inline-flex h-10 cursor-pointer items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3 text-xs font-medium text-[#141c19] transition hover:bg-[#f4f5f1] sm:h-9">
             <Upload className="h-3.5 w-3.5 text-[#0d5248]" />
             {uploading ? 'Uploading...' : 'Upload'}
             <input
@@ -86,7 +86,7 @@ export default function ImageUpload({
                 onChange('');
               }}
               disabled={uploading}
-              className="inline-flex h-9 items-center rounded-xl border border-red-200 bg-white px-2.5 text-xs font-medium text-red-600 hover:bg-red-50"
+              className="inline-flex h-10 items-center rounded-xl border border-red-200 bg-white px-2.5 text-xs font-medium text-red-600 hover:bg-red-50 sm:h-9"
             >
               Remove
             </button>
@@ -104,8 +104,8 @@ export default function ImageUpload({
               onChange(e.target.value);
             }}
             aria-label={label}
-            placeholder={`${label} — paste image URL (https://...)`}
-            className="h-9 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-8 pr-3 text-xs text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white"
+            placeholder={`${label} — paste URL`}
+            className="h-10 w-full rounded-xl border border-[#e5e8e2] bg-[#f8f9f6] pl-8 pr-3 text-xs text-[#141c19] outline-none transition focus:border-[#0d5248] focus:bg-white sm:h-9"
           />
         </div>
       </div>

@@ -184,10 +184,11 @@ function PatientProfileContent() {
       actions={
         <Link
           href="/patients"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e6e8e4] bg-white px-2.5 text-[12.5px] font-medium text-[#161e1c] transition hover:bg-[#f4f5f2] sm:h-auto sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>All Patients</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="hidden sm:inline">All Patients</span>
+          <span className="sm:hidden">Patients</span>
         </Link>
       }
     >
@@ -228,9 +229,9 @@ function PatientProfileContent() {
             </Link>
           </div>
         ) : (
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:gap-6 lg:grid-cols-3">
             {/* Patient Details Card (with inline Edit mode — no popup) */}
-            <section className="medicore-card rounded-[18px] p-6 lg:col-span-2">
+            <section className="medicore-card min-w-0 rounded-[18px] p-4 sm:p-6 lg:col-span-2">
               {isEditing ? (
                 <form onSubmit={handleSaveEdit} className="space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#ecefe9] pb-4">
@@ -449,8 +450,8 @@ function PatientProfileContent() {
                         </div>
                       )}
 
-                      <div>
-                        <h2 className="text-xl font-semibold text-[#141c19]">
+                      <div className="min-w-0 flex-1">
+                        <h2 className="break-words text-lg font-semibold text-[#141c19] sm:text-xl">
                           {patient.name}
                         </h2>
                         <div className="mt-1.5 flex flex-wrap gap-2">
@@ -476,7 +477,7 @@ function PatientProfileContent() {
                       <button
                         type="button"
                         onClick={startEditing}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-2 text-sm font-medium text-[#141c19] transition hover:bg-[#f4f5f1]"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-2 text-[13px] font-medium text-[#141c19] transition hover:bg-[#f4f5f1] sm:min-h-0 sm:text-sm"
                       >
                         <Pencil className="h-4 w-4 text-[#0d5248]" />
                         Edit
@@ -487,7 +488,7 @@ function PatientProfileContent() {
                           setDeleteError('');
                           setDeleteOpen(true);
                         }}
-                        className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                        className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-[13px] font-medium text-red-600 transition hover:bg-red-50 sm:min-h-0 sm:text-sm"
                       >
                         <Trash2 className="h-4 w-4" />
                         Delete
@@ -496,47 +497,47 @@ function PatientProfileContent() {
                   </div>
 
                   <div className="mt-5 grid grid-cols-1 gap-3 text-sm sm:grid-cols-2 lg:grid-cols-3">
-                    <div className="rounded-xl border border-[#f2e2b8] bg-[#fef8e7] p-3.5">
+                    <div className="min-w-0 rounded-xl border border-[#f2e2b8] bg-[#fef8e7] p-3 sm:p-3.5">
                       <p className="text-[11px] font-medium text-[#926b17]">
                         Mobile number
                       </p>
-                      <p className="mt-1 flex items-center gap-2 font-semibold text-[#141c19] tabular-nums">
-                        <Phone className="h-4 w-4 text-[#b4690e]" />
-                        {patient.phone || '—'}
+                      <p className="mt-1 flex min-w-0 items-center gap-2 font-semibold text-[#141c19] tabular-nums">
+                        <Phone className="h-4 w-4 shrink-0 text-[#b4690e]" />
+                        <span className="break-all">{patient.phone || '—'}</span>
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                    <div className="min-w-0 rounded-xl bg-[#f5f6f2] p-3 sm:p-3.5">
                       <p className="text-[11px] font-medium text-[#86938e]">
                         Email
                       </p>
-                      <p className="mt-1 flex items-center gap-2 truncate font-medium text-[#141c19]">
+                      <p className="mt-1 flex min-w-0 items-center gap-2 font-medium text-[#141c19]">
                         <Mail className="h-4 w-4 shrink-0 text-[#0d5248]" />
-                        <span className="truncate">
+                        <span className="break-all sm:truncate">
                           {patient.email || 'Not provided'}
                         </span>
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-[#f5f6f2] p-3.5">
+                    <div className="min-w-0 rounded-xl bg-[#f5f6f2] p-3 sm:p-3.5">
                       <p className="text-[11px] font-medium text-[#86938e]">
                         Visit date
                       </p>
                       <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19] tabular-nums">
-                        <Calendar className="h-4 w-4 text-[#0d5248]" />
+                        <Calendar className="h-4 w-4 shrink-0 text-[#0d5248]" />
                         {patient.visitDate
                           ? new Date(patient.visitDate).toLocaleDateString()
                           : new Date(patient.createdAt).toLocaleDateString()}
                       </p>
                     </div>
 
-                    <div className="rounded-xl bg-[#f5f6f2] p-3.5 sm:col-span-2 lg:col-span-3">
+                    <div className="min-w-0 rounded-xl bg-[#f5f6f2] p-3 sm:col-span-2 sm:p-3.5 lg:col-span-3">
                       <p className="text-[11px] font-medium text-[#86938e]">
                         Address
                       </p>
-                      <p className="mt-1 flex items-center gap-2 font-medium text-[#141c19]">
-                        <MapPin className="h-4 w-4 shrink-0 text-[#0d5248]" />
-                        {patient.address || '—'}
+                      <p className="mt-1 flex min-w-0 items-start gap-2 font-medium text-[#141c19]">
+                        <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248]" />
+                        <span className="break-words">{patient.address || '—'}</span>
                       </p>
                     </div>
 
@@ -565,7 +566,7 @@ function PatientProfileContent() {
             </section>
 
             {/* Assigned Doctor & Reassignment */}
-            <section className="space-y-5 rounded-2xl border border-[#e6e8e4] bg-white p-6">
+            <section className="min-w-0 space-y-5 rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:p-6">
               <div>
                 <h3 className="flex items-center gap-2 text-base font-semibold text-[#161e1c]">
                   <Stethoscope className="h-5 w-5 text-[#0e4d45]" />
@@ -621,7 +622,7 @@ function PatientProfileContent() {
                     !newDoctorId ||
                     newDoctorId === patient.doctorId?._id
                   }
-                  className="w-full rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:cursor-not-allowed disabled:opacity-60"
+                  className="inline-flex min-h-[42px] w-full items-center justify-center rounded-xl bg-[#0e4d45] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:cursor-not-allowed disabled:opacity-60 sm:min-h-0"
                 >
                   {reassigning ? 'Reassigning...' : 'Reassign Doctor'}
                 </button>

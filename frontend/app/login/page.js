@@ -66,8 +66,8 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-4 sm:p-6">
-      <div className="animate-panel grid w-full max-w-[920px] overflow-hidden rounded-[24px] border border-[#e5e8e2] bg-white shadow-[0_8px_30px_rgba(20,28,25,0.06)] lg:grid-cols-12">
+    <main className="flex min-h-screen items-center justify-center bg-[#f4f5f1] p-3 sm:p-6">
+      <div className="animate-panel grid w-full max-w-[920px] overflow-hidden rounded-[20px] border border-[#e5e8e2] bg-white shadow-[0_8px_30px_rgba(20,28,25,0.06)] sm:rounded-[24px] lg:grid-cols-12">
         {/* Left brand panel matching MediCore lime-mint aesthetic */}
         <section className="medicore-insight hidden flex-col justify-between p-9 lg:col-span-5 lg:flex">
           <div className="flex items-center gap-2.5">
@@ -102,7 +102,7 @@ export default function LoginPage() {
         </section>
 
         {/* Right sign-in form */}
-        <section className="flex flex-col justify-center p-7 sm:p-10 lg:col-span-7">
+        <section className="flex flex-col justify-center p-5 sm:p-10 lg:col-span-7">
           <div className="mb-7 flex items-center gap-2.5 lg:hidden">
             <div className="flex h-9 w-9 items-center justify-center rounded-[10px] bg-[#0d5248] text-white">
               <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" aria-hidden="true">

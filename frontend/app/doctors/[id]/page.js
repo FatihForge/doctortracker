@@ -250,10 +250,11 @@ function DoctorProfileContent() {
       actions={
         <Link
           href="/doctors"
-          className="inline-flex items-center gap-2 rounded-xl border border-[#e6e8e4] bg-white px-3.5 py-2 text-sm font-medium text-[#161e1c] transition hover:bg-[#f4f5f2]"
+          className="inline-flex h-10 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#e6e8e4] bg-white px-2.5 text-[12.5px] font-medium text-[#161e1c] transition hover:bg-[#f4f5f2] sm:h-auto sm:gap-2 sm:px-3.5 sm:py-2 sm:text-sm"
         >
-          <ArrowLeft className="h-4 w-4" />
-          <span>All Doctors</span>
+          <ArrowLeft className="h-4 w-4 shrink-0" />
+          <span className="hidden sm:inline">All Doctors</span>
+          <span className="sm:hidden">Doctors</span>
         </Link>
       }
     >
@@ -296,7 +297,7 @@ function DoctorProfileContent() {
         ) : (
           <>
             {/* Doctor Full Profile Card (with inline Edit mode — no popup) */}
-            <section className="medicore-card rounded-[18px] p-6">
+            <section className="medicore-card min-w-0 rounded-[18px] p-4 sm:p-6">
               {isEditing ? (
                 <form onSubmit={handleSaveDoctor} className="space-y-5">
                   <div className="flex flex-col justify-between gap-3 border-b border-[#ecefe9] pb-4 sm:flex-row sm:items-center">
@@ -430,48 +431,48 @@ function DoctorProfileContent() {
                   </div>
                 </form>
               ) : (
-                <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-start">
-                  <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start sm:gap-5">
+                  <div className="flex min-w-0 flex-col gap-3.5 sm:flex-row sm:items-center sm:gap-4">
                     {doctor.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img
                         src={doctor.photo}
                         alt={doctor.name}
-                        className="h-20 w-20 shrink-0 rounded-2xl border border-[#e5e8e2] object-cover object-top"
+                        className="h-16 w-16 shrink-0 rounded-2xl border border-[#e5e8e2] object-cover object-top sm:h-20 sm:w-20"
                       />
                     ) : (
-                      <div className="flex h-20 w-20 shrink-0 items-center justify-center rounded-2xl bg-[#0d5248] text-2xl font-semibold text-white">
+                      <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#0d5248] text-xl font-semibold text-white sm:h-20 sm:w-20 sm:text-2xl">
                         {initials}
                       </div>
                     )}
 
-                    <div>
-                      <div className="flex flex-wrap items-center gap-2.5">
-                        <h2 className="text-xl font-semibold text-[#141c19]">
+                    <div className="min-w-0 flex-1">
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+                        <h2 className="break-words text-lg font-semibold text-[#141c19] sm:text-xl">
                           {doctor.name}
                         </h2>
-                        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-3 py-0.5 text-xs font-semibold text-[#176e44]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#176e44]" />
-                          {doctor.specialization}
+                        <span className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-[#e6f4ec] px-2.5 py-0.5 text-[11.5px] font-semibold text-[#176e44] sm:px-3 sm:text-xs">
+                          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#176e44]" />
+                          <span className="break-words">{doctor.specialization}</span>
                         </span>
                       </div>
 
-                      <div className="mt-2.5 grid grid-cols-1 gap-2 text-sm text-[#596661] sm:grid-cols-2">
-                        <p className="flex items-center gap-2">
-                          <Building2 className="h-4 w-4 text-[#0d5248]" />
-                          {doctor.hospital}
+                      <div className="mt-2.5 grid grid-cols-1 gap-1.5 text-[13px] text-[#596661] sm:grid-cols-2 sm:gap-2 sm:text-sm">
+                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
+                          <Building2 className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248] sm:mt-0" />
+                          <span className="break-words">{doctor.hospital}</span>
                         </p>
-                        <p className="flex items-center gap-2 tabular-nums">
-                          <Phone className="h-4 w-4 text-[#0d5248]" />
-                          {doctor.phone}
+                        <p className="flex min-w-0 items-center gap-2 tabular-nums">
+                          <Phone className="h-4 w-4 shrink-0 text-[#0d5248]" />
+                          <span className="break-all">{doctor.phone}</span>
                         </p>
-                        <p className="flex items-center gap-2">
-                          <Mail className="h-4 w-4 text-[#0d5248]" />
-                          {doctor.email}
+                        <p className="flex min-w-0 items-start gap-2 sm:items-center">
+                          <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#0d5248] sm:mt-0" />
+                          <span className="break-all">{doctor.email}</span>
                         </p>
-                        <p className="flex items-center gap-2">
-                          <Calendar className="h-4 w-4 text-[#0d5248]" />
-                          Joined {new Date(doctor.createdAt).toLocaleDateString()}
+                        <p className="flex min-w-0 items-center gap-2">
+                          <Calendar className="h-4 w-4 shrink-0 text-[#0d5248]" />
+                          <span>Joined {new Date(doctor.createdAt).toLocaleDateString()}</span>
                         </p>
                       </div>
                     </div>
@@ -481,7 +482,7 @@ function DoctorProfileContent() {
                     <button
                       type="button"
                       onClick={startEditing}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-2 text-sm font-medium text-[#141c19] transition hover:bg-[#f4f5f1]"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[#e5e8e2] bg-white px-3.5 py-2 text-[13px] font-medium text-[#141c19] transition hover:bg-[#f4f5f1] sm:min-h-0 sm:text-sm"
                     >
                       <Pencil className="h-4 w-4 text-[#0d5248]" />
                       Edit
@@ -492,7 +493,7 @@ function DoctorProfileContent() {
                         setDeleteDoctorError('');
                         setDeleteDoctorOpen(true);
                       }}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"
+                      className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 py-2 text-[13px] font-medium text-red-600 transition hover:bg-red-50 sm:min-h-0 sm:text-sm"
                     >
                       <Trash2 className="h-4 w-4" />
                       Delete
@@ -503,7 +504,7 @@ function DoctorProfileContent() {
             </section>
 
             {/* Add Patient Under Doctor */}
-            <section className="rounded-2xl border border-[#e6e8e4] bg-white p-6">
+            <section className="rounded-2xl border border-[#e6e8e4] bg-white p-4 sm:p-6">
               <h3 className="mb-4 flex items-center gap-2 text-base font-semibold text-[#161e1c]">
                 <UserPlus className="h-5 w-5 text-[#0e4d45]" />
                 Add Patient Under {doctor.name}
@@ -656,7 +657,7 @@ function DoctorProfileContent() {
                   <button
                     type="submit"
                     disabled={addingPatient}
-                    className="rounded-xl bg-[#0e4d45] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60"
+                    className="inline-flex min-h-[42px] items-center justify-center rounded-xl bg-[#0e4d45] px-5 py-2 text-sm font-semibold text-white transition hover:bg-[#0a3b35] disabled:opacity-60 sm:min-h-0"
                   >
                     {addingPatient ? 'Adding...' : 'Add Patient'}
                   </button>
@@ -666,10 +667,10 @@ function DoctorProfileContent() {
 
             {/* Assigned Patients List */}
             <section className="overflow-hidden rounded-2xl border border-[#e6e8e4] bg-white">
-              <div className="flex items-center justify-between border-b border-[#e6e8e4] px-6 py-4">
-                <h3 className="flex items-center gap-2 text-base font-semibold text-[#161e1c]">
-                  <Users className="h-5 w-5 text-[#0e4d45]" />
-                  Assigned Patients ({pagination?.total ?? patients.length})
+              <div className="flex items-center justify-between border-b border-[#e6e8e4] px-4 py-3.5 sm:px-6 sm:py-4">
+                <h3 className="flex items-center gap-2 text-[15px] font-semibold text-[#161e1c] sm:text-base">
+                  <Users className="h-4 w-4 shrink-0 text-[#0e4d45] sm:h-5 sm:w-5" />
+                  <span>Assigned Patients ({pagination?.total ?? patients.length})</span>
                 </h3>
               </div>
 
@@ -686,44 +687,44 @@ function DoctorProfileContent() {
                   {patients.map((pat) => (
                     <div
                       key={pat._id}
-                      className="flex flex-col justify-between gap-3 px-6 py-4 sm:flex-row sm:items-center"
+                      className="flex flex-col justify-between gap-2.5 px-4 py-3.5 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-4"
                     >
                       <Link
                         href={`/patients/${pat._id}`}
-                        className="flex items-center gap-3.5 group"
+                        className="group flex min-w-0 flex-1 items-start gap-3 sm:items-center sm:gap-3.5"
                       >
                         {pat.photo ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
                             src={pat.photo}
                             alt={pat.name}
-                            className="h-11 w-11 shrink-0 rounded-full border border-[#e6e8e4] object-cover"
+                            className="h-10 w-10 shrink-0 rounded-full border border-[#e6e8e4] object-cover object-top sm:h-11 sm:w-11"
                           />
                         ) : (
-                          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45]">
+                          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e8f4f0] text-xs font-semibold text-[#0e4d45] sm:h-11 sm:w-11">
                             {pat.name.slice(0, 2).toUpperCase()}
                           </div>
                         )}
-                        <div>
-                          <p className="font-semibold text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline">
+                        <div className="min-w-0 flex-1">
+                          <p className="break-words text-[14px] font-semibold text-[#161e1c] group-hover:text-[#0e4d45] group-hover:underline sm:text-[15px]">
                             {pat.name}
                             {pat.age !== undefined && (
-                              <span className="ml-2 text-xs font-normal text-[#5c6864]">
+                              <span className="ml-1.5 text-xs font-normal text-[#5c6864]">
                                 ({pat.age} yrs
                                 {pat.bloodGroup ? ` • ${pat.bloodGroup}` : ''})
                               </span>
                             )}
                           </p>
-                          <p className="text-xs text-[#5c6864]">
+                          <p className="break-words text-[12px] text-[#5c6864]">
                             {pat.condition} • {pat.phone} • {pat.address}
                           </p>
                         </div>
                       </Link>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex shrink-0 items-center gap-2">
                         <Link
                           href={`/patients/${pat._id}`}
-                          className="rounded-xl border border-[#e6e8e4] bg-white px-3 py-1.5 text-xs font-medium text-[#161e1c] hover:bg-[#f4f5f2]"
+                          className="inline-flex min-h-[38px] items-center justify-center rounded-xl border border-[#e6e8e4] bg-white px-3 py-1.5 text-xs font-medium text-[#161e1c] hover:bg-[#f4f5f2] sm:min-h-0"
                         >
                           View Details
                         </Link>
@@ -733,7 +734,7 @@ function DoctorProfileContent() {
                             setDeletePatientError('');
                             setPatientToDelete(pat);
                           }}
-                          className="inline-flex items-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50"
+                          className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 sm:min-h-0"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Remove
